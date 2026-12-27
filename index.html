@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ጌታቸው ፍቃዱ ጂራታ - Lottery & Raffle Web App</title>
+  <title>ጌታቸው ፍቃዱ - Lottery & Raffle Web App</title>
   <style>
     :root {
       --bg: #0b0f0d;
@@ -245,7 +245,7 @@
     <div class="brand">
       <div class="brand-badge">🏆</div>
       <div>
-        <div id="brandName" style="cursor:pointer;user-select:none;">ጌታቸው ፍቃዱ ጂራታ</div>
+        <div id="brandName" style="cursor:pointer;user-select:none;">ጌታቸው ፍቃዱ</div>
         <div id="userStatusText" style="font-size:11px;color:var(--muted);font-weight:500;">Guest</div>
       </div>
     </div>
@@ -316,6 +316,7 @@
         <div class="picker-banner">የቀሩት ቁጥሮች እነዚህ ብቻ ናቸው፤ መርጣችሁ ቁረጡ</div>
         <div class="picker-toolbar">
           <input type="text" id="numSearch" placeholder="ቁጥር ይፈልጉ..." oninput="renderNumberGrid()" />
+<input type="number" id="pickQty" min="1" max="2500" inputmode="numeric" placeholder="ስንት እጣ ይፈልጋሉ? (እስከ 2500)" style="width:100%;" />
           <button onclick="randomPick()">🎲 በአጋጣሚ</button>
           <button onclick="clearPick()">አጽዳ</button>
         </div>
@@ -423,22 +424,78 @@
 
       <div id="adminDashboard" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
-          <h4 style="margin:0;">የትኬት ጥያቄዎች (Approval Queue)</h4>
+          <h4 style="margin:0;">አድሚን መቆጣጠሪያ (Admin Controls)</h4>
           <div style="display:flex;gap:6px;">
             <button onclick="refreshAdmin()" style="padding:6px 10px;font-size:12px;">🔄 አድስ</button>
             <button onclick="lockAdmin()" style="padding:6px 10px;font-size:12px;background:var(--danger);color:#fff;border:none;">🔒 ዝጋ</button>
           </div>
         </div>
+
+        <!-- Website Name Setting -->
+        <div class="bank-box" style="margin-bottom:12px;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🌐 የዌብሳይቱን ስም ቀይር (Site Name)</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="adminSiteNameInput" placeholder="አዲስ የዌብሳይት ስም..." style="flex:1;" />
+            <button onclick="saveAdminSiteName()" style="background:var(--gold);color:#111;border:none;padding:6px 12px;font-weight:800;">አስቀምጥ</button>
+          </div>
+        </div>
+
+        <!-- Lottery Numbers Control -->
+        <div class="bank-box" style="margin-bottom:14px;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🎟️ የእጣ ቁጥሮች መቆጣጠሪያ (የተያዙ / ያልተያዙ)</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label style="font-size:12px;">እጣ ይምረጡ (Lottery)</label>
+            <select id="adminLotterySelect" style="width:100%;"></select>
+          </div>
+          <div id="adminLotStats" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+
+          <!-- Lottery Image Control -->
+          <div style="border-top:1px dashed var(--border);margin-top:12px;padding-top:10px;">
+            <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🖼️ የእጣውን ፎቶ ቀይር (Change Photo)</div>
+            <div class="field" style="margin-bottom:8px;">
+              <label style="font-size:12px;">ከስልክ/ኮምፒውተር ፎቶ ምረጥ (Upload)</label>
+              <input type="file" id="adminLotteryImgFile" accept="image/*" onchange="adminHandleImageFile(event)" />
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label style="font-size:12px;">ወይም የፎቶ ሊንክ (Image URL)</label>
+              <input type="url" id="adminLotteryImgUrl" placeholder="https://..." />
+            </div>
+            <img id="adminLotteryImgPreview" src="" alt="Preview" style="width:100%;max-height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;display:none;background:#000;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button onclick="adminSaveLotteryImage()" style="background:var(--gold);color:#111;border:none;padding:8px;font-size:12px;font-weight:800;">💾 ፎቶውን አስቀምጥ</button>
+              <button onclick="adminResetLotteryImage()" style="background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px;font-size:12px;">↩️ ነባሩን መልስ</button>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin:8px 0;">የትኬት ጥያቄዎች (Approval Queue)</h4>
+        <div class="bank-box" style="margin-bottom:14px;">
+          <b>🚗 አዲስ መኪና ለጥፍ</b>
+          <div class="field"><input type="text" id="ncName" placeholder="የመኪናው ስም" /></div>
+          <div class="field"><input type="number" id="ncPrice" placeholder="የአንድ ትኬት ዋጋ (ብር)" /></div>
+          <div class="field"><input type="number" id="ncTotal" value="" placeholder="የትኬት ብዛት" /></div>
+          <div class="field"><input type="number" id="ncDays" value="" placeholder="የቀናት ብዛት" /></div>
+          <div class="field"><input type="url" id="ncImage" placeholder="የፎቶ ሊንክ https://..." /></div>
+          <button class="primary-btn" onclick="adminAddCar()">ለጥፍ</button>
+          <button onclick="adminEditCar()" style="margin-top:8px;background:var(--gold);color:#111;border:none;padding:8px;">✏️ የተመረጠውን መኪና አስተካክል</button>
+          <div style="font-size:11px;color:var(--muted);">መቀየር የሚፈልጉትን ብቻ ከላይ ይሙሉ።</div>
+          <hr><b>📝 በአካል የተሸጠ ትኬት (ከላይ በተመረጠው መኪና)</b>
+          <div class="field"><input type="text" id="saleNums" placeholder="ቁጥሮች: 5, 9, 12 (እስከ 10)" /></div>
+          <div class="field"><input type="tel" id="salePhone" placeholder="የገዢው ስልክ" /></div>
+          <button class="primary-btn" onclick="adminSale()">መዝግብ</button>
+          <hr><b>📋 የወረቀት ዝርዝር በአንድ ጊዜ ማስገቢያ</b>
+          <div class="field"><textarea id="bulkSales" rows="6" style="width:100%;" placeholder="በየመስመሩ፦ ቁጥሮች ከዚያ ስልክ&#10;15 0911223344&#10;16, 17, 18 0922334455"></textarea></div>
+          <button class="primary-btn" onclick="adminBulkSales()">ሁሉንም መዝግብ</button>
+          <button onclick="adminDeleteCar()" style="margin-top:8px;background:var(--danger);color:#fff;border:none;padding:8px;">🗑️ የተመረጠውን መኪና ሰርዝ</button>
+          <hr><b>🏦 የ CBE አካውንት ቀይር</b>
+          <div class="field"><input type="text" id="bkNumber" placeholder="አካውንት ቁጥር" /></div>
+          <div class="field"><input type="text" id="bkHolder" placeholder="የባለቤቱ ስም" /></div>
+          <div class="field"><input type="password" id="ownerCode" placeholder="የባለቤት ኮድ" /></div>
+          <button class="primary-btn" onclick="adminSaveBank()">አካውንት አስቀምጥ</button>
+        </div>
+        <button onclick="adminClearAll()" style="width:100%;margin-bottom:12px;background:var(--danger);color:#fff;border:none;padding:10px;font-weight:800;">🧹 ሁሉንም ትኬቶች በአንድ ጊዜ አጥፋ</button>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">የባለቤት ኮድ ከላይ ያስገቡ። ቅጂው በዳታቤዙ ይቀመጣል።</div>
         <div id="adminOrdersList"></div>
-        <button id="adminMoreBtn" type="button" class="primary-btn" style="margin-top:12px">➕ ተጨማሪ</button>
-        <div id="adminCodeBox" class="field" style="display:none;margin-top:10px">
-          <label for="adminCodeInput">ተጨማሪ ኮድ</label>
-          <input type="password" id="adminCodeInput" inputmode="numeric" autocomplete="off" />
-          <button id="adminCodeOk" type="button" class="primary-btn" style="margin-top:8px">ክፈት</button>
-        </div>
-        <div id="adminMore" style="display:none;margin-top:12px">
-          <div id="adminExtend"></div>
-        </div>
       </div>
     </div>
   </div>
@@ -450,7 +507,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // Supabase (Getachew Fikadu Jirata) - ይህ publishable ቁልፍ በግልጽ ቢታይ ችግር የለውም፤ ዳታው በ RLS የተጠበቀ ነው።
+    // Supabase (Abat Eta) - ይህ publishable ቁልፍ በግልጽ ቢታይ ችግር የለውም፤ ዳታው በ RLS የተጠበቀ ነው።
     const SUPABASE_URL = 'https://ounzhhtggttoymlfytmy.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_NzccpOGXc7Qnh5WU2FG73A_qG3_95pz';
 
@@ -459,6 +516,136 @@
       user: null, adminPin: '', authMode: 'signin',
       lotteries: [], banks: [], orders: [], adminOrders: [], locks: {}
     };
+
+    const AUTO_RESET_DAYS = 14;
+    const AUTO_SEED_KEY = 'abat_auto_seed_v1';
+    const SITE_NAME_KEY = 'abat_site_name_v1';
+    const LOTTERY_IMAGES_KEY = 'abat_lottery_images_v1';
+    let adminPendingImageDataUrl = '';
+
+    function loadLotteryImages() {
+      try { return JSON.parse(localStorage.getItem(LOTTERY_IMAGES_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveLotteryImages(map) {
+      try { localStorage.setItem(LOTTERY_IMAGES_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function applyCustomLotteryImages() {
+      const imgs = loadLotteryImages();
+      if (!state.lotteries) return;
+      state.lotteries.forEach(l => {
+        if (imgs[l.id]) l.image = imgs[l.id];
+      });
+    }
+    function syncAdminImagePreview() {
+      const sel = $('adminLotterySelect');
+      const prev = $('adminLotteryImgPreview');
+      const urlInp = $('adminLotteryImgUrl');
+      if (!sel || !prev) return;
+      const l = getLottery(sel.value);
+      adminPendingImageDataUrl = '';
+      if ($('adminLotteryImgFile')) $('adminLotteryImgFile').value = '';
+      if (urlInp) urlInp.value = '';
+      if (l?.image) {
+        prev.src = l.image;
+        prev.style.display = 'block';
+      } else {
+        prev.style.display = 'none';
+      }
+    }
+    function adminHandleImageFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => showToast('ፎቶውን ማንበብ አልተቻለም፤ ሌላ ይምረጡ');
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          adminPendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const prev = $('adminLotteryImgPreview');
+          if (prev) {
+            prev.src = adminPendingImageDataUrl;
+            prev.style.display = 'block';
+          }
+          if ($('adminLotteryImgUrl')) $('adminLotteryImgUrl').value = '';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    async function adminSaveLotteryImage() {
+      const image = adminPendingImageDataUrl || $('adminLotteryImgUrl').value.trim();
+      if (!image) return showToast('ፎቶ ወይም ሊንክ ያስገቡ');
+      if (await adminCall('admin_save_lottery', { p_id: $('adminLotterySelect').value, p_data: { image }, p_days: 0 }, 'ፎቶው ተቀምጧል')) {
+        adminPendingImageDataUrl = ''; $('adminLotteryImgFile').value = ''; $('adminLotteryImgUrl').value = ''; syncAdminImagePreview();
+      }
+    }
+    function adminResetLotteryImage() {
+      adminPendingImageDataUrl = ''; $('adminLotteryImgFile').value = ''; $('adminLotteryImgUrl').value = ''; syncAdminImagePreview();
+    }
+
+    function getCustomSiteName() {
+      return state.siteName || '';
+    }
+    function applyCustomSiteName() {
+      const custom = getCustomSiteName();
+      if (!custom) return;
+      const el = $('brandName');
+      if (el) el.textContent = custom;
+      document.title = custom + ' - Lottery & Raffle Web App';
+    }
+    function saveAdminSiteName() {
+      const name = $('adminSiteNameInput').value.trim(), code = $('ownerCode').value.trim();
+      if (!name || !code) return showToast('ስሙን እና የባለቤት ኮድ ያስገቡ');
+      adminCall('admin_save_name', { p_name: name }, 'ስሙ ተቀይሯል', state.adminPin + ':' + code);
+    }
+
+    function populateAdminLotteryControls() {
+      const sel = $('adminLotterySelect');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = state.lotteries.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.total_tickets || 3000})</option>`).join('');
+      if (cur && state.lotteries.some(l => l.id === cur)) sel.value = cur;
+      sel.onchange = () => { updateAdminLotStats(); syncAdminImagePreview(); };
+      if ($('adminSiteNameInput')) {
+        $('adminSiteNameInput').value = getCustomSiteName() || $('brandName').textContent || '';
+      }
+      updateAdminLotStats();
+      syncAdminImagePreview();
+    }
+
+    function updateAdminLotStats() {
+      const sel = $('adminLotterySelect');
+      const statsEl = $('adminLotStats');
+      if (!sel || !statsEl) return;
+      const l = getLottery(sel.value);
+      if (!l) { statsEl.textContent = ''; return; }
+      const total = l.total_tickets || l.available_numbers?.length || 3000;
+      const locks = locksOf(l.id);
+      let taken = 0;
+      for (const st of locks.values()) if (st === 'taken') taken++;
+      const pct = ((taken / total) * 100).toFixed(1);
+      statsEl.textContent = `ሁኔታ: ${taken} ተይዟል (${pct}%) | ${Math.max(0, total - taken)} ያልተያዘ (ነፃ)`;
+    }
+
+    // የተያዙ ቁጥሮች ከዳታቤዙ ብቻ ይመጣሉ (የሐሰት/ራንደም ሙሌት የለም)
+    function ensureAutoCycle() {
+      if (!state.lotteries || !state.lotteries.length) {
+        state.lotteries = DEFAULT_CARS.map((c, idx) => ({
+          ...c, sort: idx + 1,
+          end_time: new Date(Date.now() + AUTO_RESET_DAYS * 86400 * 1000).toISOString()
+        }));
+      }
+      state.lotteries.forEach(l => {
+        if (!l.available_numbers || !l.available_numbers.length) {
+          l.available_numbers = Array.from({ length: l.total_tickets || 3000 }, (_, i) => i + 1);
+        }
+      });
+      }
     let activeLotteryId = '';
     let selectedNumbers = [];
     let currentReceiptDataUrl = '';
@@ -492,7 +679,7 @@
 
     const I18N = {
       am: {
-        brand: 'ጌታቸው ፍቃዱ ጂራታ',
+        brand: 'ጌታቸው ፍቃዱ',
         guest: 'እንግዳ',
         register: 'ሪጅስተር',
         login: 'ሎጊን',
@@ -556,7 +743,7 @@
         copyBtn: 'Copy'
       },
       en: {
-        brand: 'Getachew Fikadu Jirata',
+        brand: 'Getachew Fekadu',
         guest: 'Guest',
         register: 'Register',
         login: 'Login',
@@ -620,7 +807,7 @@
         copyBtn: 'Copy'
       },
       om: {
-        brand: 'Getachew Fikadu Jirata',
+        brand: 'Getachew Fekadu',
         guest: 'Keessummaa',
         register: 'Galmaaʼi',
         login: 'Seeni',
@@ -689,7 +876,7 @@
     function applyLanguage() {
       const d = t();
       document.documentElement.lang = state.lang;
-      $('brandName').textContent = d.brand;
+      $('brandName').textContent = getCustomSiteName() || d.brand;
       document.querySelector('#topAuthButtons .register').textContent = d.register;
       document.querySelector('#topAuthButtons .login').textContent = d.login;
       $('chipAll').textContent = d.all;
@@ -724,7 +911,7 @@
         pickerBtns[1].textContent = d.clearPick;
       }
       document.querySelector('#stepPickNumbers > div:nth-of-type(3) > span:first-child').textContent = d.pickedLabel;
-      document.querySelector('#stepPickNumbers .secondary-gold-btn').textContent = d.continueCheckout;
+      document.querySelector('.secondary-gold-btn').textContent = d.continueCheckout;
       document.querySelector('#stepCheckout > button').textContent = d.changeNums;
       const sumLines = document.querySelectorAll('.checkout-line > span:first-child');
       if (sumLines.length === 2) {
@@ -783,7 +970,7 @@
       }
       return data;
     }
-    let rpc = (name, body) => api('/rest/v1/rpc/' + name, { method: 'POST', body });
+    const rpc = (name, body) => api('/rest/v1/rpc/' + name, { method: 'POST', body });
 
     async function selectAll(path) {
       const out = [];
@@ -797,22 +984,26 @@
     async function loadData() {
       try {
         const [lots, banks, locks] = await Promise.all([
-          api('/rest/v1/lotteries?select=*&order=sort'),
+          api('/rest/v1/lotteries?select=*&archived=eq.false&order=sort'),
           api('/rest/v1/bank_accounts?select=*&order=sort'),
           selectAll('/rest/v1/ticket_locks?select=lottery_id,ticket_number,status&order=lottery_id,ticket_number')
         ]);
-        state.lotteries = lots.filter(l => !l.archived);
-        state.archived = lots.filter(l => l.archived);
+        state.lotteries = lots;
         state.banks = banks;
+        const site = await api('/rest/v1/site_settings?select=name').catch(() => []);
+        if (site[0]?.name) { state.siteName = site[0].name; $('brandName').textContent = state.siteName; document.title = state.siteName; }
         state.locks = {};
         locks.forEach(r => (state.locks[r.lottery_id] ||= new Map()).set(r.ticket_number, r.status));
+        ensureAutoCycle();
         if (state.user) {
           const mine = await api('/rest/v1/orders?select=*&order=created_at.desc');
           state.orders = mine;
         }
         renderBanks(); renderLotteries(); renderOrders();
       } catch (e) {
-        showToast('ከ Supabase ጋር መገናኘት አልተቻለም');
+        ensureAutoCycle();
+        renderBanks(); renderLotteries(); renderOrders();
+        showToast('ከ Supabase ጋር መገናኘት አልተቻለም (በሎካል ሁነታ ተከፍቷል)');
       }
     }
 
@@ -834,6 +1025,7 @@
           $('langSelect').value = state.lang;
           applyTheme();
           applyLanguage();
+    applyCustomSiteName();
         }
       } catch (e) {}
     }
@@ -879,7 +1071,7 @@
       $('authSwitchBtn').textContent = isUp ? d.switchToLogin : d.switchToReg;
     }
 
-    const getLottery = id => [...state.lotteries, ...(state.archived || [])].find(l => l.id === id);
+    const getLottery = id => state.lotteries.find(l => l.id === id);
     const locksOf = id => state.locks[id] || new Map();
     const remaining = l => l.available_numbers.filter(n => locksOf(l.id).get(n) !== 'taken');
     const isClosed = l => Date.now() >= Date.parse(l.end_time);
@@ -903,12 +1095,12 @@
           <article class="card">
             <div class="card-img-wrap">
               <img src="${esc(l.image)}" alt="${esc(l.name)}" />
-              ${l.tag ? `<span class="tag">${esc(l.tag)}</span>` : ''}
+              <span class="tag">${esc(l.tag)}</span>
               <span class="price-pill">${money(l.price)} ${esc(t().perTicket)}</span>
             </div>
             <div class="card-body">
               <h3 class="card-title">${esc(l.name)}</h3>
-              ${l.color ? `<p class="card-sub">${esc(l.color)}</p>` : ''}
+              <p class="card-sub">${esc(l.color)}</p>
               <div class="timer-grid" id="timer-${esc(l.id)}"></div>
               <div class="progress-meta">
                 <span>${esc(t().soldOf(money(sold), rem))}</span>
@@ -929,10 +1121,17 @@
 
     function updateTimers() {
       const labels = t().timerLabels;
+      let didReset = false;
       state.lotteries.forEach(l => {
         const el = $('timer-' + l.id);
         if (!el) return;
-        const diff = Math.max(0, Math.floor((Date.parse(l.end_time) - Date.now()) / 1000));
+        const rawDiff = Date.parse(l.end_time) - Date.now();
+        if (rawDiff <= 0) {
+          ensureAutoCycle();
+          didReset = true;
+          return;
+        }
+        const diff = Math.max(0, Math.floor(rawDiff / 1000));
         const parts = [Math.floor(diff / 86400), Math.floor(diff % 86400 / 3600), Math.floor(diff % 3600 / 60), diff % 60];
         el.innerHTML = parts.map((v, i) => `
           <div class="timer-box">
@@ -940,6 +1139,10 @@
             <div class="timer-lbl">${labels[i]}</div>
           </div>`).join('');
       });
+      if (didReset) {
+        renderLotteries();
+        showToast('የእጣው ጊዜ አልቋል');
+      }
     }
 
     function openBuyModal(lotteryId) {
@@ -989,7 +1192,7 @@
 
     function toggleNum(n) {
       if (selectedNumbers.includes(n)) selectedNumbers = selectedNumbers.filter(x => x !== n);
-      else if (selectedNumbers.length >= 50) return showToast('በአንድ ጊዜ ቢበዛ 50 ቁጥር ነው');
+      else if (selectedNumbers.length >= 2500) return showToast('በአንድ ጊዜ ቢበዛ 2500 ቁጥር ነው');
       else selectedNumbers.push(n);
       renderNumberGrid();
       updatePickedPrice();
@@ -997,9 +1200,20 @@
 
     function randomPick() {
       const l = getLottery(activeLotteryId);
-      const free = l.available_numbers.filter(n => !locksOf(l.id).has(n) && !selectedNumbers.includes(n));
+      const want = Math.floor(Number($('pickQty').value || 1));
+      if (!(want >= 1 && want <= 2500)) return showToast('ከ1 እስከ 2500 ያስገቡ');
+      const locks = locksOf(l.id);
+      const free = l.available_numbers.filter(n => !locks.has(n));
       if (!free.length) return showToast('ነፃ ቁጥር አልቀረም');
-      toggleNum(free[Math.floor(Math.random() * free.length)]);
+      const count = Math.min(want, free.length);
+      for (let i = 0; i < count; i++) {
+        const k = i + Math.floor(Math.random() * (free.length - i));
+        [free[i], free[k]] = [free[k], free[i]];
+      }
+      selectedNumbers = free.slice(0, count).sort((a, b) => a - b);
+      renderNumberGrid();
+      updatePickedPrice();
+      showToast(count < want ? `የቀሩት ${count} ብቻ ናቸው፤ ተመርጠዋል` : `${count} ቁጥር ተመርጧል`);
     }
 
     function clearPick() {
@@ -1104,6 +1318,7 @@
         $('adminPinInput').value = '';
         $('adminLoginBox').style.display = 'none';
         $('adminDashboard').style.display = 'block';
+        populateAdminLotteryControls();
       }
     }
 
@@ -1121,12 +1336,78 @@
       }
     }
 
+    async function adminCall(name, args, okMsg, pin) {
+      try {
+        const r = await rpc(name, { p_pin: pin || state.adminPin, ...args });
+        if (!r.ok) {
+          const extra = { has_orders: 'ትኬት የተቆረጠበት መኪና መሰረዝ አይቻልም', bad_numbers: 'ቁጥሮቹ ትክክል አይደሉም', bad_phone: 'ስልኩ ትክክል አይደለም', closed: 'እጣው ተዘግቷል', bad_code: 'የባለቤት ኮድ ተሳስቷል', taken: 'ቁጥሩ ተይዟል' };
+          showToast(extra[r.error] || errText(r.error)); return false;
+        }
+        await loadData(); await refreshAdmin(); showToast(okMsg); return true;
+      } catch (e) { showToast('አልተሳካም: ' + e.message); return false; }
+    }
+    async function adminAddCar() {
+      const name = $('ncName').value.trim(), price = Number($('ncPrice').value), total = Number($('ncTotal').value || 3000), days = Number($('ncDays').value || 14);
+      if (!name || !(price > 0) || !(total > 0 && total <= 10000) || !(days > 0)) return showToast('ሁሉንም በትክክል ይሙሉ');
+      const data = { name, price, total_tickets: total, image: $('ncImage').value.trim(), color: '', tag: '📈 አዲስ', category: 'new', available_numbers: Array.from({ length: total }, (_, i) => i + 1) };
+      if (await adminCall('admin_save_lottery', { p_id: null, p_data: data, p_days: days }, 'መኪናው ተለጥፏል')) $('ncName').value = '';
+    }
+    async function adminEditCar() {
+      const data = {};
+      const name = $('ncName').value.trim(), price = Number($('ncPrice').value), image = $('ncImage').value.trim();
+      const days = Number($('ncDays').value) || 0;
+      if (name) data.name = name;
+      if (price > 0) data.price = price;
+      if (image) data.image = image;
+      if (!Object.keys(data).length && !days) return showToast('መቀየር የሚፈልጉትን ይሙሉ');
+      if (await adminCall('admin_save_lottery', { p_id: $('adminLotterySelect').value, p_data: data, p_days: days }, 'ተስተካክሏል'))
+        ['ncName', 'ncPrice', 'ncImage', 'ncDays'].forEach(k => ($(k).value = ''));
+    }
+    function adminDeleteCar() {
+      const id = $('adminLotterySelect').value;
+      const btnKey = 'del:' + id;
+      if (state.confirmKey !== btnKey) { state.confirmKey = btnKey; return showToast('ለማረጋገጥ እንደገና ይጫኑ'); }
+      state.confirmKey = '';
+      adminCall('admin_delete_lottery', { p_id: id }, 'ተሰርዟል');
+    }
+    async function adminSale() {
+      const nums = $('saleNums').value.split(/[, ]+/).filter(Boolean).map(Number);
+      if (await adminCall('admin_record_sale', { p_lottery_id: $('adminLotterySelect').value, p_numbers: nums, p_phone: $('salePhone').value.trim() }, 'ሽያጩ ተመዝግቧል')) $('saleNums').value = '';
+    }
+    async function adminBulkSales() {
+      const id = $('adminLotterySelect').value;
+      const lines = $('bulkSales').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return showToast('ዝርዝሩ ባዶ ነው');
+      const failed = [];
+      let done = 0;
+      for (const line of lines) {
+        const parts = line.split(/[\s,:\-]+/).filter(Boolean);
+        const phone = parts.pop();
+        try {
+          const r = await rpc('admin_record_sale', { p_pin: state.adminPin, p_lottery_id: id, p_numbers: parts.map(Number), p_phone: phone });
+          if (r.ok) done++; else { failed.push(line); if (r.error === 'bad_pin' || r.error === 'locked') { failed.push(...lines.slice(done + failed.length)); break; } }
+        } catch (e) { failed.push(line); }
+      }
+      $('bulkSales').value = failed.join('\n');
+      await refreshAdmin();
+      showToast(`${done} ተመዝግቧል፣ ${failed.length} አልተመዘገበም`);
+    }
+
+    function adminSaveBank() {
+      const account_number = $('bkNumber').value.trim(), holder = $('bkHolder').value.trim(), code = $('ownerCode').value.trim();
+      if (!account_number || !holder || !code) return showToast('ሁሉንም ይሙሉ');
+      adminCall('admin_save_banks', { p_banks: [{ label: 'ንግድ ባንክ (CBE)', account_number, holder }] }, 'አካውንቱ ተቀይሯል', state.adminPin + ':' + code);
+    }
+
+    function adminClearAll() {
+      const code = $('ownerCode').value.trim();
+      if (!code) return showToast('የባለቤት ኮድ ያስገቡ');
+      if (state.confirmKey !== 'all') { state.confirmKey = 'all'; return showToast('የከፈሉትንም ጨምሮ ሁሉም ይጠፋል። ለማረጋገጥ እንደገና ይጫኑ'); }
+      state.confirmKey = '';
+      adminCall('admin_clear_all_orders', {}, 'ሁሉም ትኬቶች ጠፍተዋል', state.adminPin + ':' + code);
+    }
+
     function resetAdmin() {
-      $('adminMore').style.display = 'none';
-      $('adminCodeBox').style.display = 'none';
-      $('adminCodeInput').value = '';
-      state.ownerPin = '';
-      $('adminMoreBtn').style.display = 'block';
       state.adminPin = '';
       state.adminOrders = [];
       $('adminOrdersList').innerHTML = '';
@@ -1159,14 +1440,14 @@
     }
 
     function renderAdminOrders() {
+      populateAdminLotteryControls();
       const extend = state.lotteries.map(l =>
         `<button style="margin:0 6px 10px 0;font-size:12px;" onclick="extendLottery('${esc(l.id)}')">⏱ ${esc(l.name)} +14 ቀን</button>`).join('');
-      $('adminExtend').innerHTML = extend;
       if (!state.adminOrders.length) {
-        $('adminOrdersList').innerHTML = '<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px;">ምንም የትኬት ጥያቄ የለም።</div>';
+        $('adminOrdersList').innerHTML = extend + '<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px;">ምንም የትኬት ጥያቄ የለም።</div>';
         return;
       }
-      $('adminOrdersList').innerHTML = state.adminOrders.map(o => `
+      $('adminOrdersList').innerHTML = extend + state.adminOrders.map(o => `
         <div class="order-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
             <strong>${esc(getLottery(o.lottery_id)?.name || o.lottery_id)}</strong>
@@ -1192,12 +1473,10 @@
 
       const syntheticEmail = normPhone + '@abat.et';
       const displayPhone = '0' + normPhone.slice(3);
+      const path = state.authMode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
 
       try {
-        if (state.authMode === 'signup') {
-          await api('/functions/v1/register', { method: 'POST', body: { email: syntheticEmail, password } });
-        }
-        const data = await api('/auth/v1/token?grant_type=password', {
+        const data = await api(path, {
           method: 'POST',
           body: { email: syntheticEmail, password }
         });
@@ -1295,304 +1574,5 @@
     loadData();
     setInterval(updateTimers, 1000);
   </script>
-<script>
-(() => {
-  Object.assign(ERRORS, { need_days: 'ስንት ቀን እንደሚቆይ ያስገቡ', has_orders: 'ትኬት የተጠየቀበት እጣ አይጠፋም' });
-
-  const box = document.createElement('div');
-  box.className = 'order-card';
-  box.id = 'carBox';
-  const field = (id, label, type = 'text') =>
-    `<div class="field"><label>${label}</label><input id="${id}" type="${type}" style="width:100%"></div>`;
-  box.innerHTML = `<h4 id="fTitle" style="margin-top:0">አዲስ የመኪና እጣ</h4>
-    ${field('fName','የመኪናው ስም')}
-    ${field('fPrice','የአንድ ትኬት ዋጋ (ETB)','number')}${field('fDays','ስንት ቀን ይቆይ? (ሲያስተካክሉ ባዶ ከሆነ አይቀየርም)','number')}
-    <div class="field"><label>ዓይነት</label><select id="fCat"><option value="new">አዲስ</option><option value="featured">ተመራጭ</option></select></div>
-    ${field('fImg','የመኪና ፎቶ','file')}${field('fCount','ስንት ቁጥር ላስገባ?','number')}
-    <button id="fGen" style="margin-bottom:8px">ቁጥሮችን በራሱ ፍጠር</button>
-    <div class="field"><label>ያልተያዙ ቁጥሮች (ለምሳሌ፦ 1,5,8-20)</label><textarea id="fNums" rows="4" style="width:100%"></textarea></div>
-    <button class="primary-btn" id="fSave">እጣውን አስቀምጥ</button>
-    <button id="fNew" style="width:100%;margin-top:8px">ቅጹን አጽዳ</button>
-    <div id="fList" style="margin-top:12px"></div>`;
-  $('adminOrdersList').before(box);
-
-  let editing = null, image = '';
-  function fill(l) {
-    editing = l ? l.id : null; image = l?.image || '';
-    $('fTitle').textContent = l ? 'እጣ ማስተካከያ' : 'አዲስ የመኪና እጣ';
-    $('fName').value = l?.name || ''; 
-    $('fPrice').value = l?.price || ''; $('fCat').value = l?.category || 'new';
-    $('fNums').value = l ? l.available_numbers.join(',') : '';
-    $('fDays').value = $('fImg').value = $('fCount').value = '';
-  }
-
-  function parseNums(text) {
-    const set = new Set();
-    for (const part of text.split(/[,\s፣]+/).filter(Boolean)) {
-      const m = part.match(/^(\d+)(?:-(\d+))?$/);
-      if (!m) return null;
-      const a = +m[1], b = +(m[2] || m[1]);
-      if (a < 1 || b < a || b > 100000) return null;
-      for (let n = a; n <= b; n++) set.add(n);
-    }
-    return [...set].sort((x, y) => x - y);
-  }
-
-  $('fGen').onclick = () => {
-    const n = +$('fCount').value;
-    if (!Number.isInteger(n) || n < 1 || n > 10000) return showToast('ከ1 እስከ 10000 ያስገቡ');
-    $('fNums').value = '1-' + n;
-  };
-
-  $('fImg').onchange = e => {
-    const file = e.target.files[0];
-    if (!file) return;
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas'), s = Math.min(1, 900 / Math.max(img.width, img.height));
-      c.width = img.width * s; c.height = img.height * s;
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      image = c.toDataURL('image/jpeg', 0.7);
-      URL.revokeObjectURL(img.src);
-    };
-    img.onerror = () => showToast('ፎቶውን ማንበብ አልተቻለም');
-    img.src = URL.createObjectURL(file);
-  };
-
-  async function call(name, body, done) {
-    try {
-      const r = await rpc(name, { p_pin: state.adminPin, ...body });
-      if (!r.ok) return showToast(errText(r.error));
-      await refreshAdmin(); fill(null); showToast(done);
-    } catch (e) { showToast(e.message); }
-  }
-
-  $('fSave').onclick = () => {
-    const nums = parseNums($('fNums').value);
-    const name = $('fName').value.trim(), price = +$('fPrice').value;
-    if (!name || !(price > 0) || !image || !nums?.length) return showToast('ስም፣ ዋጋ፣ ፎቶ እና ቁጥሮችን በትክክል ያስገቡ');
-    const data = { name, price, image, color: '', tag: '',
-      category: $('fCat').value, available_numbers: nums };
-    if (!editing) data.total_tickets = nums.length;
-    call('admin_save_lottery', { p_id: editing, p_data: data, p_days: +$('fDays').value || 0 }, 'ተቀምጧል');
-  };
-  $('fNew').onclick = () => fill(null);
-
-  function list() {
-    $('fList').innerHTML = state.lotteries.map(l => `<div class="bank-row"><span>${esc(l.name)}</span>
-      <span><button data-edit="${esc(l.id)}">✏️</button> <button data-del="${esc(l.id)}">🗑️</button></span></div>`).join('');
-  }
-  $('fList').onclick = e => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    if (b.dataset.edit) return fill(state.lotteries.find(l => String(l.id) === b.dataset.edit));
-    if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'እርግጠኛ ነዎት?'; return; }
-    call('admin_delete_lottery', { p_id: b.dataset.del }, 'ጠፍቷል');
-  };
-
-  const original = renderAdminOrders;
-  renderAdminOrders = () => { original(); list(); };
-
-  const contact = document.createElement('div');
-  contact.className = 'modal-backdrop';
-  contact.id = 'supportModal';
-  contact.innerHTML = `<div class="modal" style="text-align:center">
-    <div style="text-align:right"><button type="button" data-close>✕</button></div>
-    <div><svg width="130" height="130" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#14532d"/><path d="M18 92c3-20 17-26 32-26s29 6 32 26c-19 11-45 11-64 0z" fill="#eab308"/><rect x="43" y="55" width="14" height="16" rx="6" fill="#a9714b"/><ellipse cx="50" cy="43" rx="18" ry="21" fill="#bd835a"/><path d="M32 37c-1-22 37-22 36 0-3-7-7-9-18-9s-15 2-18 9z" fill="#2b1a12"/><circle cx="43" cy="44" r="2.3" fill="#222"/><circle cx="57" cy="44" r="2.3" fill="#222"/><path d="M43 53q7 6 14 0" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M27 43C27 9 73 9 73 43" stroke="#f3f6f4" stroke-width="4" fill="none"/><rect x="23" y="37" width="9" height="17" rx="4" fill="#f3f6f4"/><rect x="68" y="37" width="9" height="17" rx="4" fill="#f3f6f4"/><path d="M72 52q-2 12-17 11" stroke="#f3f6f4" stroke-width="3" fill="none"/><rect x="48" y="59" width="10" height="7" rx="3.5" fill="#f3f6f4"/></svg></div>
-    <h3 style="margin:10px 0 6px">ድጋፍ ሰጪ</h3>
-    <p style="font-size:14px;line-height:1.6;color:var(--muted)">ለማንኛውም አይነት እገዛና ድጋፍ በስልክ ቁጥር ደውለው እኛን ማግኘት ይችላሉ።</p>
-    <div style="font-size:24px;font-weight:900;margin:14px 0">0976 22 68 83</div>
-    <a href="tel:0976226883" class="primary-btn" style="display:block;text-decoration:none;margin-bottom:10px">📞 ይደውሉ</a>
-    <button type="button" class="secondary-gold-btn" data-copy>📋 ቁጥሩን ኮፒ አድርግ</button></div>`;
-  contact.querySelector('[data-close]').onclick = () => closeModal('supportModal');
-  contact.querySelector('[data-copy]').onclick = () => copyText('0976226883');
-  document.body.append(contact);
-
-  const help = document.createElement('button');
-  help.type = 'button';
-  help.className = 'nav-btn';
-  help.innerHTML = '<svg width="22" height="22" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="#14532d"/><path d="M18 92c3-20 17-26 32-26s29 6 32 26c-19 11-45 11-64 0z" fill="#eab308"/><rect x="43" y="55" width="14" height="16" rx="6" fill="#a9714b"/><ellipse cx="50" cy="43" rx="18" ry="21" fill="#bd835a"/><path d="M32 37c-1-22 37-22 36 0-3-7-7-9-18-9s-15 2-18 9z" fill="#2b1a12"/><circle cx="43" cy="44" r="2.3" fill="#222"/><circle cx="57" cy="44" r="2.3" fill="#222"/><path d="M43 53q7 6 14 0" stroke="#5a2a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M27 43C27 9 73 9 73 43" stroke="#f3f6f4" stroke-width="4" fill="none"/><rect x="23" y="37" width="9" height="17" rx="4" fill="#f3f6f4"/><rect x="68" y="37" width="9" height="17" rx="4" fill="#f3f6f4"/><path d="M72 52q-2 12-17 11" stroke="#f3f6f4" stroke-width="3" fill="none"/><rect x="48" y="59" width="10" height="7" rx="3.5" fill="#f3f6f4"/></svg> <div>ድጋፍ</div>';
-  help.onclick = () => openModal('supportModal');
-  const nav = document.querySelector('.bottom-nav');
-  nav.style.gridTemplateColumns = 'repeat(4, 1fr)';
-  nav.append(help);
-
-  ERRORS.need_bank = 'ቢያንስ አንድ አካውንት ያስፈልጋል';
-  const bankBox = document.createElement('div');
-  bankBox.className = 'order-card';
-  bankBox.innerHTML = `<h4 style="margin-top:0">የክፍያ አካውንቶች</h4><div id="bList"></div>
-    <button id="bAdd">+ አካውንት ጨምር</button> <button id="bSave">አካውንቶቹን አስቀምጥ</button>`;
-  box.after(bankBox);
-  const addRow = (b = {}) => {
-    const row = document.createElement('div');
-    row.className = 'field';
-    row.innerHTML = `<input data-k="label" placeholder="ባንክ / ቴሌብር" value="${esc(b.label)}">
-      <input data-k="account_number" placeholder="የአካውንት ቁጥር" value="${esc(b.account_number)}">
-      <input data-k="holder" placeholder="የባለቤቱ ስም" value="${esc(b.holder)}">
-      <button>🗑️ ቀንስ</button>`;
-    row.querySelector('button').onclick = () => row.remove();
-    $('bList').append(row);
-  };
-  const showBanks = () => { $('bList').innerHTML = ''; state.banks.forEach(addRow); };
-  $('bAdd').onclick = () => addRow();
-  $('bSave').onclick = async () => {
-    const banks = [...$('bList').children].map(r => Object.fromEntries(
-      [...r.querySelectorAll('input')].map(i => [i.dataset.k, i.value.trim()])));
-    if (banks.some(b => !b.label || !b.account_number || !b.holder)) return showToast('ሁሉንም ቦታ ይሙሉ');
-    await call('admin_save_banks', { p_banks: banks }, 'አካውንቶቹ ተቀምጠዋል');
-    showBanks();
-  };
-  const login = loginAdmin;
-  loginAdmin = async () => { await login(); if (state.adminPin) showBanks(); };
-})();
-</script>
-<script>
-(() => {
-  const DEFAULT = 'ጌታቸው ፍቃዱ ጂራታ';
-  Object.assign(ERRORS, { bad_name: 'ስሙ ከ1 እስከ 60 ፊደል መሆን አለበት' });
-  const box = document.createElement('div');
-  box.className = 'order-card';
-  box.innerHTML = `<div class="field"><label>የገጹ ስም (ከላይ የሚታየው)</label><input id="siteName" maxlength="60"></div>
-    <button class="primary-btn" type="button">ስሙን ቀይር</button>`;
-  $('adminDashboard').prepend(box);
-
-  function show(name) {
-    $('siteName').value = name;
-    if (name !== DEFAULT) I18N.am.brand = I18N.en.brand = I18N.om.brand = name;
-    else { I18N.am.brand = DEFAULT; I18N.en.brand = I18N.om.brand = 'Getachew Fikadu Jirata'; }
-    $('brandName').textContent = document.title = t().brand;
-  }
-  api('/rest/v1/site_settings?select=name').then(([row]) => row && show(row.name)).catch(() => {});
-
-  box.querySelector('button').onclick = async () => {
-    const name = $('siteName').value.trim();
-    try {
-      const r = await rpc('admin_save_name', { p_pin: state.adminPin, p_name: name });
-      if (!r.ok) return showToast(errText(r.error));
-      show(name);
-      showToast('ስሙ ተቀይሯል');
-    } catch (e) { showToast('ማስተካከል አልተሳካም'); }
-  };
-})();
-</script>
-<script>
-(() => {
-  Object.assign(I18N.am, { register: 'ተመዝገብ', login: 'ግባ', signOut: 'ውጣ', loginTitle: 'ወደ አካውንትዎ ይግቡ', regTitle: 'አዲስ አካውንት ይክፈቱ',
-    loginBtn: 'ግባ', regBtn: 'ተመዝገብ', switchToReg: 'ይመዝገቡ', switchToLogin: 'ይግቡ', phoneLbl: 'ስልክ ቁጥር *',
-    receiptLbl: 'የከፈሉበት ደረሰኝ ፎቶ *', authPassLbl: 'የይለፍ ቃል', submitOrder: 'ትኬቱን ይቁረጡ', copyBtn: 'ቅዳ' });
-  Object.assign(I18N.om, { register: 'Galmaaʼi', login: 'Seeni', signOut: 'Baʼi', all: 'Hunda', featured: '🔥 Filatamaa', newLots: '📈 Haaraa',
-    ticketsTitle: 'Tikeetii koo', pending: 'Eegaa jira', approved: 'Mirkanaaʼeera', rejected: 'Kufaa taʼeera',
-    accountHeading: 'Herrega koo', notLoggedIn: 'Hin seenne.', loggedInAs: p => `Bilbila kanaan seentaniittu: ${p}`,
-    navHome: 'Jalqaba', navTickets: 'Tikeetii', navAccount: 'Herrega',
-    pickerBanner: 'Lakkoofsota hafan keessaa filadhaa muradhaa', numSearchPh: 'Lakkoofsa barbaadi...', randomPick: '🎲 Carraadhaan', clearPick: 'Haqi',
-    pickedLabel: 'Tikeetii filatame:', continueCheckout: 'Itti fufi: herrega kaffaltii fi waliigala ilaali', changeNums: '← Lakkoofsa jijjiiri',
-    sumNums: 'Lakkoofsota filataman:', sumCalc: 'Baayʼina × gatii:', sumTotal: 'Waliigala kan kaffalamu:', bankHolderLabel: 'Herrega itti galchitan 👉',
-    payInst: (total, holder) => `Birrii ${total} gara herrega ${holder} armaan gadiitti galchaa, nagahee isaa ergaa.`,
-    phoneLbl: 'Lakkoofsa bilbilaa *', txLbl: 'Ergaa kaffaltii', txPh: 'Ergaa kaffaltii asitti galchaa...', receiptLbl: 'Suuraa nagahee kaffaltii *',
-    submitOrder: 'Tikeetii muri', perTicket: 'ETB / tikeetii', soldOf: (s, r) => `${s} gurguramera (${r} hafeera)`, pctDone: p => `${p}% guutameera`,
-    buyBtn: 'Tikeetii bitadhu', closedBtn: 'Gurgurtaan cufameera', noOrders: 'Tikeetiin muramee hin jiru.', viewReceipt: 'Nagahee ilaali',
-    authPhoneLbl: 'Lakkoofsa bilbilaa (09... ykn 9...)', authPassLbl: 'Jecha darbii', authPassPh: 'Xiqqaatee qubee ykn lakkoofsa 6',
-    loginTitle: 'Herrega keessan seenaa', regTitle: 'Herrega haaraa banadhaa', loginBtn: 'Seeni', regBtn: 'Galmaaʼi',
-    noAccText: 'Herrega hin qabdanii?', haveAccText: 'Duraan herrega qabduu?', switchToReg: 'Galmaaʼaa', switchToLogin: 'Seenaa', copyBtn: 'Koppii godhi' });
-
-  const OM = {
-    'ትክክለኛ ስልክ ቁጥር ያስገቡ (09... ወይም 9...)': 'Lakkoofsa bilbilaa sirrii galchaa (09... ykn 9...)',
-    'የይለፍ ቃል ቢያንስ 6 ፊደል/ቁጥር መሆን አለበት': 'Jechi darbii yoo xiqqaate 6 taʼuu qaba',
-    'በተሳካ ሁኔታ ተመዝግበዋል!': 'Milkaaʼinaan galmooftaniittu!', 'በተሳካ ሁኔታ ገብተዋል!': 'Milkaaʼinaan seentaniittu!', 'ወጥተዋል': 'Baataniittu',
-    'ይህ ስልክ ቁጥር ቀድሞ ተመዝግቧል፤ በሎጊን ይግቡ': 'Lakkoofsi kun duraan galmaaʼeera; seenaa', 'Invalid login credentials': 'Lakkoofsi bilbilaa ykn jechi darbii dogoggora',
-    'ምዝገባ አልተሳካም': 'Galmeen hin milkoofne', 'እባክዎ መጀመሪያ የእጣ ቁጥር ይምረጡ': 'Dura lakkoofsa filadhaa',
-    'እባክዎ ቢያንስ አንድ የእጣ ቁጥር ይምረጡ': 'Yoo xiqqaate lakkoofsa tokko filadhaa', 'እባክዎ ስልክ ቁጥር ያስገቡ': 'Lakkoofsa bilbilaa galchaa',
-    'እባክዎ የደረሰኝ ፎቶ ያስገቡ': 'Suuraa nagahee galchaa', 'ጥያቄዎ ተመዝግቧል - አድሚን እስኪያጸድቅ ይጠብቁ': 'Gaaffiin keessan galmaaʼeera; hanga mirkanaaʼutti eegaa',
-    'ጥያቄው አልተላከም፤ እንደገና ይሞክሩ': 'Gaaffiin hin ergamne; irra deebiʼaa yaalaa', 'ከቁጥሮቹ አንዱ ተይዟል - ሌላ ይምረጡ': 'Lakkoofsi tokko qabameera; kan biraa filadhaa',
-    'ነፃ ቁጥር አልቀረም': 'Lakkoofsi bilisaa hin hafne', 'በአንድ ጊዜ ቢበዛ 50 ቁጥር ነው': 'Yeroo tokkotti hanga lakkoofsa 50 qofa'
-  };
-  const toast = showToast;
-  showToast = msg => {
-    if (state.lang === 'om') msg = OM[msg] || msg;
-    if (msg === 'Invalid login credentials' && state.lang === 'am') msg = 'ስልክ ቁጥሩ ወይም የይለፍ ቃሉ ተሳስቷል';
-    toast(msg);
-  };
-
-  const SUPPORT = {
-    am: ['ድጋፍ', 'ድጋፍ ሰጪ', 'ለማንኛውም አይነት እገዛና ድጋፍ በስልክ ቁጥር ደውለው እኛን ማግኘት ይችላሉ።', '📞 ይደውሉ', '📋 ቁጥሩን ቅዳ'],
-    en: ['Support', 'Support agent', 'Call us on this number for any help or support.', '📞 Call', '📋 Copy number'],
-    om: ['Gargaarsa', 'Gargaarsa maamilaa', 'Gargaarsa kamiifuu lakkoofsa kanaan bilbiltanii nu argachuu dandeessu.', '📞 Bilbilaa', '📋 Lakkoofsa koppii godhi']
-  };
-  function support() {
-    const s = SUPPORT[state.lang] || SUPPORT.am, m = $('supportModal');
-    document.querySelector('.bottom-nav .nav-btn:last-child div').textContent = s[0];
-    m.querySelector('h3').textContent = s[1];
-    m.querySelector('p').textContent = s[2];
-    m.querySelector('a').textContent = s[3];
-    m.querySelector('[data-copy]').textContent = s[4];
-  }
-  const apply = applyLanguage;
-  applyLanguage = () => { apply(); support(); };
-  applyLanguage();
-})();
-</script>
-<script>
-(() => {
-  // የ"ተጨማሪ" ክፍሎችን (ስም፣ የመኪና እጣ፣ አካውንቶች) ወደ ተቆለፈው ቦታ ማዛወር
-  const more = $('adminMore');
-  [...$('adminDashboard').children].filter(el => el.classList.contains('order-card') && el.id !== 'carBox').forEach(el => more.append(el));
-
-  Object.assign(ERRORS, { bad_code: 'የተሳሳተ ኮድ', not_ended: 'የእጣው ቀን ገና አላለቀም', has_pending: 'መጀመሪያ በመጠባበቅ ላይ ያሉ ትኬቶችን ያጽድቁ ወይም ውድቅ ያድርጉ', bad_winner: 'የአሸናፊውን ቁጥር በትክክል ያስገቡ' });
-
-  // እነዚህ በዳታቤዙ ሁለቱንም ኮድ ይጠይቃሉ (PIN:ኮድ)
-  const OWNER = ['admin_extend_lottery', 'admin_save_banks', 'admin_save_name', 'admin_start_new_round'];
-  const send = rpc;
-  rpc = (name, body) => send(name, OWNER.includes(name) ? { ...body, p_pin: state.ownerPin } : body);
-
-  async function unlock() {
-    const pin = state.adminPin + ':' + $('adminCodeInput').value.trim();
-    $('adminCodeInput').value = '';
-    try {
-      const r = await rpc('admin_owner_check', { p_pin: pin });
-      if (!r.ok) return showToast(errText(r.error));
-      state.ownerPin = pin;
-      $('adminCodeBox').style.display = 'none';
-      $('adminMoreBtn').style.display = 'none';
-      more.style.display = 'block';
-    } catch (e) { showToast('ከ Supabase ጋር መገናኘት አልተቻለም'); }
-  }
-
-  const round = document.createElement('div');
-  round.className = 'order-card';
-  round.innerHTML = `<h4 style="margin-top:0">አዲስ ዙር</h4>
-    <div class="field"><label>ቀኑ ያለቀ እጣ</label><select id="rLot" style="width:100%"></select></div>
-    <div class="field"><label>አሸናፊ ቁጥር</label><input id="rWin" type="number" style="width:100%"></div>
-    <button id="rGo" type="button" class="primary-btn">አዲስ የ14 ቀን ዙር ጀምር</button>
-    <div id="rInfo" style="font-size:13px;margin-top:10px"></div>`;
-  more.prepend(round);
-  function fillRounds() {
-    $('rLot').innerHTML = state.lotteries.filter(l => new Date(l.end_time) <= new Date())
-      .map(l => `<option value="${esc(l.id)}">${esc(l.name)}</option>`).join('');
-    $('rInfo').innerHTML = (state.archived || []).map(l => `<div>${esc(l.name)}: አሸናፊ ቁጥር <strong>${esc(l.winning_number)}</strong></div>`).join('');
-  }
-  const render = renderAdminOrders;
-  renderAdminOrders = () => { render(); fillRounds(); };
-  let sure = false;
-  const reset = () => { sure = false; $('rGo').textContent = 'አዲስ የ14 ቀን ዙር ጀምር'; };
-  $('rLot').onchange = $('rWin').oninput = reset;
-  $('rGo').onclick = async () => {
-    const id = $('rLot').value, win = +$('rWin').value;
-    if (!id) return showToast('ቀኑ ያለቀ እጣ የለም');
-    if (!Number.isInteger(win) || win < 1) return showToast(ERRORS.bad_winner);
-    if (!sure) { sure = true; $('rGo').textContent = `አሸናፊ ${win}፦ ለማረጋገጥ ደግመው ይንኩ`; return; }
-    reset();
-    try {
-      const r = await rpc('admin_start_new_round', { p_pin: state.ownerPin, p_lottery_id: id, p_winner: win });
-      if (!r.ok) return showToast(errText(r.error));
-      $('rWin').value = '';
-      await refreshAdmin();
-      showToast(r.winner_phone ? `አዲስ ዙር ጀምሯል። የአሸናፊ ስልክ፦ ${r.winner_phone}` : 'አዲስ ዙር ጀምሯል። ይህ ቁጥር አልተሸጠም ነበር');
-    } catch (e) { showToast('አዲስ ዙር አልተጀመረም'); }
-  };
-  $('adminMoreBtn').onclick = () => { $('adminCodeBox').style.display = 'block'; $('adminCodeInput').focus(); };
-  $('adminCodeOk').onclick = unlock;
-  $('adminCodeInput').onkeydown = e => { if (e.key === 'Enter') unlock(); };
-})();
-</script>
 </body>
 </html>

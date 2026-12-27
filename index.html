@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="am" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ጌታቸው ፍቃዱ ጂራታ</title>
+  <style>
+    :root{--bg:#090d0b;--panel:#111914;--panel2:#18241e;--text:#f4f7f5;--muted:#a8b7ae;--gold:#f6c344;--green:#25c468;--line:#26352d}
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding-bottom:78px}
+    header{position:sticky;top:0;z-index:5;height:62px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:#101712;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:9px;font-weight:800}.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--gold);color:#111;font-size:20px}
+    .sub{color:var(--muted);font-size:11px;font-weight:500}.actions{display:flex;gap:7px}.actions button{border:0;border-radius:9px;padding:8px 10px;font-weight:800}.login{background:#243129;color:var(--text)}.register{background:var(--gold);color:#111}
+    main{max-width:520px;margin:auto;padding:14px}.filters{display:flex;gap:8px;margin-bottom:13px}.filter{border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);padding:8px 14px}.filter.active{background:var(--gold);color:#111;border-color:var(--gold);font-weight:800}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:16px;box-shadow:0 14px 34px #0005}
+    .hero{height:220px;background:linear-gradient(135deg,#12482f,#07150f);display:grid;place-items:center;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:260px;height:260px;border:18px solid #ffffff12;border-radius:50%;left:-80px;top:-130px}
+    .hero-art{font-size:80px;filter:drop-shadow(0 12px 12px #0008)}.tag{position:absolute;left:12px;top:12px;background:var(--gold);color:#111;border-radius:999px;padding:5px 10px;font-size:12px;font-weight:900}.price{position:absolute;right:12px;bottom:12px;background:#000b;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800}
+    .body{background:linear-gradient(180deg,#145638,#0b3425);padding:15px}.title{font-size:20px;font-weight:900;margin:0}.desc{color:#bcdec9;font-size:13px;margin:4px 0 12px}
+    .timer{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}.time{border:1px solid #ffffff1c;background:#0004;border-radius:11px;text-align:center;padding:8px}.num{color:var(--gold);font-size:20px;font-weight:900}.label{font-size:10px;color:#dcfce7}
+    .progress-title{display:flex;justify-content:space-between;font-size:12px;font-weight:800;margin:10px 0 6px}.track{height:9px;border-radius:999px;background:#0005;overflow:hidden}.fill{height:100%;background:var(--green)}
+    .buy{width:100%;border:0;border-radius:13px;background:var(--gold);color:#111;padding:12px;margin-top:13px;font-size:15px;font-weight:900}
+    nav{position:fixed;z-index:6;bottom:0;left:0;right:0;height:68px;background:#101712;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr)}
+    nav button{border:0;background:none;color:var(--muted);font-size:11px}.nav-icon{display:block;font-size:20px;margin-bottom:2px}nav button.active{color:var(--gold)}
+    .modal{position:fixed;z-index:10;inset:0;background:#000b;display:none;align-items:flex-end;justify-content:center}.modal.open{display:flex}.sheet{width:min(520px,100%);max-height:92vh;overflow:auto;background:var(--panel);border-radius:22px 22px 0 0;padding:18px;border:1px solid var(--line)}
+    .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.sheet h3{margin:0}.close{width:34px;height:34px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)}
+    .notice{background:#eab30824;border:1px solid #eab30870;color:var(--gold);border-radius:11px;padding:9px;text-align:center;font-size:12px;font-weight:800;margin-bottom:11px}
+    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-height:270px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:7px;margin:10px 0}.number{padding:9px 3px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--text)}.number.selected{background:var(--gold);color:#111;border-color:var(--gold);font-weight:900}.number.taken{opacity:.5}
+    .field{margin:9px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);padding:11px}
+    .summary{background:#25c46819;border:1px solid #25c46866;border-radius:12px;padding:11px;margin:10px 0}.row{display:flex;justify-content:space-between;font-size:13px;margin:5px 0}.total{border-top:1px solid var(--line);padding-top:8px;margin-top:8px;font-size:16px;font-weight:900;color:var(--gold)}
+    .primary{width:100%;border:0;border-radius:12px;background:var(--green);color:#062215;padding:12px;font-weight:900}.secondary{width:100%;border:0;border-radius:12px;background:var(--gold);color:#111;padding:11px;font-weight:900}
+    .view{display:none}.view.active{display:block}.empty{text-align:center;color:var(--muted);padding:30px 10px}.toast{position:fixed;z-index:20;left:50%;bottom:80px;transform:translateX(-50%);background:#111827;border:1px solid var(--gold);border-radius:999px;padding:9px 15px;font-size:12px;display:none}.toast.show{display:block}
+  </style>
+</head>
+<body>
+  <header><div class="brand"><div class="logo">🏆</div><div>ጌታቸው ፍቃዱ ጂራታ<div class="sub" id="authStatus">Guest</div></div></div><div class="actions"><button class="register" id="headerRegister">ሪጅስተር</button><button class="login" id="headerLogin">ሎጊን</button></div></header>
+  <main>
+    <section class="view active" id="homeView">
+      <div class="filters"><button class="filter active" data-filter="all">ሁሉም</button><button class="filter" data-filter="featured">🔥 ተመራጭ</button><button class="filter" data-filter="new">📈 አዲስ</button></div>
+      <div id="lotteryList"></div>
+    </section>
+    <section class="view" id="ticketsView"><h3>የእኔ ትኬቶች</h3><div id="ticketList" class="empty">ምንም የተቆረጠ ትኬት የለም።</div></section>
+    <section class="view" id="accountView"><div class="card" style="padding:18px"><h3 style="margin-top:0">መገለጫ / Account</h3><p id="accountText" style="color:var(--muted)">አልገቡም።</p><button class="secondary" id="accountLogin">ሎጊን / ሪጅስተር</button></div></section>
+  </main>
+  <nav><button class="active" data-nav="home"><span class="nav-icon">🏠</span>መነሻ</button><button data-nav="tickets"><span class="nav-icon">🎟️</span>ትኬቶች</button><button data-nav="account"><span class="nav-icon">👤</span>መገለጫ</button><button id="supportButton"><span class="nav-icon">🎧</span>ድጋፍ</button></nav>
+
+  <div class="modal" id="buyModal"><div class="sheet"><div class="sheet-head"><h3 id="buyTitle">ትኬት ይግዙ</h3><button class="close" data-close="buyModal">✕</button></div><div class="notice">የቀሩት ቁጥሮች እነዚህ ብቻ ናቸው</div><div class="grid" id="numberGrid"></div><div class="row"><strong>የተመረጡ ትኬቶች:</strong><strong id="pickedText" style="color:var(--gold)">0 (0 ETB)</strong></div><button class="secondary" id="continueButton">ቀጥል</button></div></div>
+  <div class="modal" id="authModal"><div class="sheet"><div class="sheet-head"><h3 id="authTitle">ሎጊን</h3><button class="close" data-close="authModal">✕</button></div><div class="field"><label>ስልክ ቁጥር</label><input id="authPhone" type="tel" placeholder="0912345678"></div><div class="field"><label>የይለፍ ቃል</label><input id="authPassword" type="password" placeholder="ቢያንስ 6 ፊደል"></div><button class="primary" id="authSubmit">ግባ</button></div></div>
+  <div class="modal" id="supportModal"><div class="sheet" style="text-align:center"><button class="close" data-close="supportModal" style="margin-left:auto;display:block">✕</button><div style="font-size:64px">🎧</div><h3>ድጋፍ ሰጪ</h3><p style="color:var(--muted)">ለማንኛውም እገዛ በስልክ ይደውሉ።</p><h2 style="color:var(--gold)">0976 22 68 83</h2><a class="primary" style="display:block;text-decoration:none" href="tel:0976226883">📞 ይደውሉ</a></div></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const lotteries=[
+      {id:"car-1",name:"ልዩ የመኪና እጣ",category:"featured",price:5000,total:100,sold:63,tag:"ተመራጭ",icon:"🚗",end:Date.now()+4*864e5+7*36e5+22*60e3},
+      {id:"home-1",name:"ልዩ የምርት እጣ",category:"new",price:2500,total:100,sold:38,tag:"አዲስ",icon:"🎁",end:Date.now()+7*864e5+3*36e5+18*60e3}
+    ];
+    let picked=new Set(),user=null,current=null,ticketOrders=[],activeFilter="all";
+    const $=id=>document.getElementById(id);
+    function toast(s){let e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),2400)}
+    function openModal(id){$(id).classList.add("open")}
+    function closeModal(id){$(id).classList.remove("open")}
+    document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+    function render(){
+      const items=lotteries.filter(l=>activeFilter==="all"||l.category===activeFilter);
+      $("lotteryList").innerHTML=items.map(l=>{
+        const left=l.total-l.sold,pct=(l.sold/l.total*100).toFixed(1);
+        return `<article class="card"><div class="hero"><span class="tag">${l.tag}</span><div class="hero-art">${l.icon}</div><span class="price">${l.price.toLocaleString()} ETB</span></div><div class="body"><h3 class="title">${l.name}</h3><p class="desc">የወርቅ እጣ የአሸናፊ እድል</p><div class="timer" data-id="${l.id}"></div><div class="progress-title"><span>${l.sold} ተሸጧል (${left} ቀርቷል)</span><span>${pct}% ተሟልቷል</span></div><div class="track"><div class="fill" style="width:${pct}%"></div></div><button class="buy" data-buy="${l.id}">ትኬት ይግዙ <b>${left}</b></button></div></article>`;
+      }).join("");
+      document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>openBuy(b.dataset.buy));
+      timers();
+    }
+    function timers(){document.querySelectorAll(".timer").forEach(el=>{const l=lotteries.find(x=>x.id===el.dataset.id),d=Math.max(0,Math.floor((l.end-Date.now())/1000)),p=[Math.floor(d/86400),Math.floor(d%86400/3600),Math.floor(d%3600/60),d%60],labels=["ቀናት","ሰዓት","ደቂቃ","ሰከንድ"];el.innerHTML=p.map((v,i)=>`<div class="time"><div class="num">${String(v).padStart(2,"0")}</div><div class="label">${labels[i]}</div></div>`).join("")})}
+    function openBuy(id){current=lotteries.find(l=>l.id===id);picked.clear();$("buyTitle").textContent=current.name+" - ትኬት";renderNumbers();updatePicked();openModal("buyModal")}
+    function renderNumbers(){let taken=new Set([2,7,11,15,26,31,44,58,72,90]);$("numberGrid").innerHTML=Array.from({length:100},(_,i)=>i+1).map(n=>`<button class="number ${taken.has(n)?"taken":picked.has(n)?"selected":""}" ${taken.has(n)?"disabled":`data-number="${n}"`}>${n}</button>`).join("");document.querySelectorAll("[data-number]").forEach(b=>b.onclick=()=>{let n=+b.dataset.number;picked.has(n)?picked.delete(n):picked.add(n);if(picked.size>50){picked.delete(n);return toast("ቢበዛ 50 ቁጥር");}renderNumbers();updatePicked()})}
+    function updatePicked(){let n=picked.size;$("pickedText").textContent=`${n} (${(n*current.price).toLocaleString()} ETB)`}
+    $("continueButton").onclick=()=>{if(!picked.size)return toast("እባክዎ ቁጥር ይምረጡ");let nums=[...picked].sort((a,b)=>a-b),amount=nums.length*current.price;closeModal("buyModal");ticketOrders.unshift({lot:current.name,nums,amount,status:"pending"});renderTickets();toast(`ትኬት ተመዝግቧል — ${amount.toLocaleString()} ETB`)};
+    function renderTickets(){ $("ticketList").className=ticketOrders.length?"":"empty"; $("ticketList").innerHTML=ticketOrders.length?ticketOrders.map(o=>`<div class="card" style="padding:14px"><div class="row"><strong>${o.lot}</strong><b style="color:var(--gold)">በመጠባበቅ ላይ</b></div><p style="font-size:13px">ቁጥሮች: ${o.nums.join(", ")}</p><p style="font-size:13px;color:var(--muted)">ድምር: ${o.amount.toLocaleString()} ETB</p></div>`).join(""):"ምንም የተቆረጠ ትኬት የለም።"}
+    document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-nav]").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(b.dataset.nav+"View").classList.add("active")});
+    document.querySelectorAll(".filter").forEach(b=>b.onclick=()=>{document.querySelectorAll(".filter").forEach(x=>x.classList.remove("active"));b.classList.add("active");activeFilter=b.dataset.filter;render()});
+    $("headerLogin").onclick=$("headerRegister").onclick=$("accountLogin").onclick=()=>openModal("authModal");
+    $("supportButton").onclick=()=>openModal("supportModal");
+    $("authSubmit").onclick=()=>{let p=$("authPhone").value.trim(),pw=$("authPassword").value;if(p.length<9)return toast("ትክክለኛ ስልክ ያስገቡ");if(pw.length<6)return toast("የይለፍ ቃል ቢያንስ 6 ፊደል ይሁን");user=p;$("authStatus").textContent=p;$("accountText").textContent="የገቡት በስልክ: "+p;closeModal("authModal");toast("በተሳካ ሁኔታ ገብተዋል")};
+    setInterval(timers,1000);render();
+  </script>
+</body>
+</html>

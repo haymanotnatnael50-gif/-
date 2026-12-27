@@ -637,7 +637,7 @@
     // የተያዙ ቁጥሮች ከዳታቤዙ ብቻ ይመጣሉ (የሐሰት/ራንደም ሙሌት የለም)
     function ensureAutoCycle() {
       if (!state.lotteries || !state.lotteries.length) {
-        state.lotteries = DEFAULT_CARS.map((c, idx) => ({
+        state.lotteries = (window.DEFAULT_CARS || []).map((c, idx) => ({
           ...c, sort: idx + 1,
           end_time: new Date(Date.now() + AUTO_RESET_DAYS * 86400 * 1000).toISOString()
         }));
@@ -1570,10 +1570,31 @@
       }
     });
 
+    // Telegram Mini App: በቦቱ ያጋሩትን ስልክ ተጠቅሞ በራሱ ይገባል
+    function telegramLogin() {
+      if (!location.hash.includes('tgWebAppData')) return;
+      const initData = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+      showToast('በቴሌግራም በመግባት ላይ...');
+      const js = document.createElement('script');
+      js.src = 'https://telegram.org/js/telegram-web-app.js';
+      js.onload = () => { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); };
+      document.head.appendChild(js);
+      fetch(SUPABASE_URL + '/functions/v1/telegram?auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData })
+      }).then(r => r.json()).then(async d => {
+        if (!d.access_token) return showToast(d.error === 'no_phone' ? 'በመጀመሪያ በቦቱ /start ብለው ስልክ ቁጥር ያጋሩ' : 'በቴሌግራም መግባት አልተቻለም');
+        state.user = { ...d.user, phone: d.phone, access_token: d.access_token };
+        updateUserUI();
+        await loadSettings();
+        await loadData();
+      }).catch(() => showToast('በቴሌግራም መግባት አልተቻለም'));
+    }
+
     applyTheme();
     applyLanguage();
     renderOrders();
     loadData();
+    telegramLogin();
     setInterval(updateTimers, 1000);
   </script>
 </body>

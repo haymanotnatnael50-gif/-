@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="am" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ጌታቸው ፍቃዱ - Lottery & Raffle Web App</title>
+  <style>
+    :root {
+      --bg: #0b0f0d;
+      --surface: #121a16;
+      --surface-2: #18241e;
+      --card-green: #0f4c36;
+      --card-green-dark: #0a3626;
+      --text: #f3f6f4;
+      --muted: #9fb0a7;
+      --gold: #eab308;
+      --gold-dark: #ca8a04;
+      --emerald: #22c55e;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.12);
+    }
+    html.light {
+      --bg: #f3f5f4;
+      --surface: #ffffff;
+      --surface-2: #e9efec;
+      --card-green: #14532d;
+      --card-green-dark: #052e16;
+      --text: #111827;
+      --muted: #4b5563;
+      --border: rgba(0,0,0,0.12);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 10px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; min-width: 0; }
+    .brand-badge {
+      width: 30px; height: 30px; border-radius: 9px; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+      color: #111; display: grid; place-items: center; font-weight: 900; font-size: 15px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 4px; position: relative; flex-shrink: 0; }
+    select, button, input {
+      font-family: inherit;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    button { cursor: pointer; font-weight: 600; }
+    button:active { transform: scale(0.98); }
+    .icon-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
+    .auth-btn-group { display: flex; align-items: center; gap: 4px; }
+    .auth-pill-btn {
+      padding: 6px 9px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+    .auth-pill-btn.login {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    }
+    .auth-pill-btn.register {
+      background: var(--gold); color: #111; border: 1px solid var(--gold);
+    }
+    .container { max-width: 540px; margin: 0 auto; padding: 14px; }
+    .filters { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      padding: 7px 14px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+    }
+    .chip.active { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 700; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.28);
+    }
+    .card-img-wrap { position: relative; height: 220px; background: #000; }
+    .card-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tag {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--gold); color: #111; font-weight: 800; font-size: 12px;
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .price-pill {
+      position: absolute; bottom: 12px; right: 12px;
+      background: rgba(0,0,0,0.78); color: #fff; font-weight: 700; font-size: 13px;
+      padding: 5px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.2);
+    }
+    .card-body {
+      background: linear-gradient(180deg, var(--card-green), var(--card-green-dark));
+      color: #fff; padding: 16px;
+    }
+    .card-title { margin: 0; font-size: 20px; font-weight: 800; }
+    .card-sub { margin: 4px 0 12px; font-size: 13px; color: #bbf7d0; }
+    .timer-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .timer-box {
+      background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 12px; padding: 8px 4px; text-align: center;
+    }
+    .timer-num { font-size: 19px; font-weight: 900; color: var(--gold); }
+    .timer-lbl { font-size: 11px; color: #dcfce7; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+    .progress-track { height: 10px; border-radius: 999px; background: rgba(0,0,0,0.35); overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--emerald); transition: width 0.3s ease; }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-top: 14px;
+    }
+    .buy-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
+      background: var(--gold); color: #111; border: none; border-radius: 14px;
+      padding: 12px 16px; font-size: 15px; font-weight: 900;
+    }
+    .buy-count {
+      background: #111; color: var(--gold); border-radius: 999px;
+      padding: 2px 9px; font-size: 13px;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 6px 8px;
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 12px; padding: 6px;
+    }
+    .nav-btn.active { color: var(--gold); }
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(0,0,0,0.75); display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 540px; max-height: 92vh; overflow-y: auto;
+      background: var(--surface); border-top-left-radius: 24px; border-top-right-radius: 24px;
+      padding: 18px; border: 1px solid var(--border);
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .picker-banner {
+      background: rgba(234,179,8,0.14); border: 1px solid rgba(234,179,8,0.45);
+      color: var(--gold); padding: 10px 12px; border-radius: 12px;
+      font-size: 13px; font-weight: 700; margin-bottom: 10px; text-align: center;
+    }
+    .picker-toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+    .picker-toolbar { flex-wrap: wrap; }
+    .picker-toolbar input { flex: 1 1 100%; min-width: 0; min-height: 44px; }
+    .picker-toolbar button { flex: 1; min-height: 44px; }
+    .num-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+      max-height: 220px; overflow-y: auto; padding: 6px;
+      background: var(--bg); border-radius: 14px; border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .num-btn {
+      padding: 9px 4px; font-size: 13px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border);
+    }
+    .num-btn.selected { background: var(--gold); color: #111; border-color: var(--gold); font-weight: 900; }
+    .num-btn.pending-num {
+      background: rgba(234,179,8,0.18); color: #facc15;
+      border-color: rgba(234,179,8,0.5); opacity: 0.72; cursor: not-allowed;
+    }
+    .num-btn.taken-num {
+      background: rgba(239,68,68,0.18); color: #f87171;
+      border-color: rgba(239,68,68,0.5); opacity: 0.75; cursor: not-allowed;
+    }
+    .bank-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .bank-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
+    }
+    .bank-row:last-child { border-bottom: none; }
+    .checkout-summary {
+      background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.4);
+      border-radius: 14px; padding: 12px; margin-bottom: 12px;
+    }
+    .checkout-line {
+      display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px;
+    }
+    .checkout-total {
+      display: flex; justify-content: space-between; font-size: 16px; font-weight: 900;
+      color: var(--gold); border-top: 1px solid var(--border); padding-top: 7px; margin-top: 6px;
+    }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .field input { width: 100%; }
+    .receipt-preview {
+      width: 100%; max-height: 190px; object-fit: contain; border-radius: 12px;
+      border: 1px solid var(--border); margin-top: 8px; display: none; background: #000;
+    }
+    .primary-btn {
+      width: 100%; padding: 13px; border-radius: 14px; border: none;
+      background: var(--emerald); color: #052e16; font-size: 15px; font-weight: 900;
+    }
+    .secondary-gold-btn {
+      width: 100%; padding: 12px; border-radius: 14px; border: none;
+      background: var(--gold); color: #111; font-size: 15px; font-weight: 900;
+      margin-bottom: 10px;
+    }
+    .order-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 12px; font-weight: 800;
+    }
+    .badge.pending { background: rgba(234,179,8,0.2); color: #facc15; }
+    .badge.approved { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .badge.rejected { background: rgba(239,68,68,0.2); color: #f87171; }
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: #111827; color: #fff; border: 1px solid var(--gold);
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      z-index: 120; display: none;
+    }
+    .toast.show { display: block; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 130; background: rgba(0,0,0,0.92);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🏆</div>
+      <div>
+        <div id="brandName" style="cursor:pointer;user-select:none;">ጌታቸው ፍቃዱ</div>
+        <div id="userStatusText" style="font-size:11px;color:var(--muted);font-weight:500;">Guest</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="auth-btn-group" id="topAuthButtons">
+        <button class="auth-pill-btn register" onclick="openAuthModal('signup')">ሪጅስተር</button>
+        <button class="auth-pill-btn login" onclick="openAuthModal('signin')">ሎጊን</button>
+      </div>
+      <select id="langSelect" aria-label="Language">
+        <option value="am">አማርኛ</option>
+        <option value="en">English</option>
+        <option value="om">Afaan Oromo</option>
+      </select>
+      <button class="icon-btn" id="themeBtn" title="Theme">☀️</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="viewHome">
+      <div class="filters">
+        <button class="chip active" data-filter="all" id="chipAll">ሁሉም</button>
+        <button class="chip" data-filter="featured" id="chipFeatured">🔥 ተመራጭ</button>
+        <button class="chip" data-filter="new" id="chipNew">📈 አዲስ</button>
+      </div>
+      <div id="lotteriesList"></div>
+    </section>
+
+    <section id="viewTickets" style="display:none;">
+      <h3 style="margin:4px 0 10px;" id="ticketsTitle">የእኔ ትኬቶች</h3>
+      <div class="filters">
+        <button class="chip active" data-order-filter="all">ሁሉም</button>
+        <button class="chip" data-order-filter="pending">በመጠባበቅ ላይ</button>
+        <button class="chip" data-order-filter="approved">ጸድቋል</button>
+        <button class="chip" data-order-filter="rejected">ውድቅ ተደርጓል</button>
+      </div>
+      <div id="ordersList"></div>
+    </section>
+
+    <section id="viewAccount" style="display:none;">
+      <div class="order-card">
+        <h3 style="margin-top:0;">መገለጫ / Account</h3>
+        <p id="accountInfo" style="color:var(--muted);font-size:14px;">አልገቡም።</p>
+        <div style="display:flex;gap:8px;">
+          <button class="secondary-gold-btn" style="margin-bottom:0;flex:1;" onclick="openAuthModal('signup')">ሪጅስተር</button>
+          <button class="primary-btn" style="flex:1;" onclick="openAuthModal('signin')">ሎጊን</button>
+        </div>
+        <button id="signOutBtn" style="width:100%;margin-top:8px;display:none;" onclick="signOutUser()">ውጣ (Sign Out)</button>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="home">🏠 <span>Home</span></button>
+    <button class="nav-btn" data-tab="tickets">🎟️ <span id="navTickets">ትኬቶች</span></button>
+    <button class="nav-btn" data-tab="account">👤 <span id="navAccount">መግቢያ</span></button>
+  </nav>
+
+  <!-- Buy Modal -->
+  <div class="modal-backdrop" id="buyModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;" id="buyModalTitle">ትኬት ይግዙ</h3>
+        <button onclick="closeModal('buyModal')">✕</button>
+      </div>
+
+      <!-- Step 1: Number Picker -->
+      <div id="stepPickNumbers">
+        <div class="picker-banner">የቀሩት ቁጥሮች እነዚህ ብቻ ናቸው፤ መርጣችሁ ቁረጡ</div>
+        <div class="picker-toolbar">
+          <input type="text" id="numSearch" placeholder="ቁጥር ይፈልጉ..." oninput="renderNumberGrid()" />
+<input type="number" id="pickQty" min="1" max="2500" inputmode="numeric" placeholder="ስንት እጣ ይፈልጋሉ? (እስከ 2500)" onkeydown="if(event.key==='Enter')randomPick()" />
+          <button onclick="randomPick()">🎲 በአጋጣሚ</button>
+          <button onclick="clearPick()">አጽዳ</button>
+        </div>
+        <div class="num-grid" id="numGrid"></div>
+
+        <div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px;">
+          <span id="pickedLabel">የተመረጡ ትኬቶች:</span>
+          <span id="pickedCountPrice" style="color:var(--gold);">0 (0 ETB)</span>
+        </div>
+
+        <button class="secondary-gold-btn" onclick="goToCheckoutStep()">
+          ቀጥል — የክፍያ አካውንት እና ድምር ይመልከቱ
+        </button>
+      </div>
+
+      <!-- Step 2: Final Payment & Submit -->
+      <div id="stepCheckout" style="display:none;">
+        <button style="margin-bottom:10px;" onclick="backToPickStep()">← የቁጥር ምርጫ ቀይር</button>
+
+        <div class="checkout-summary">
+          <div class="checkout-line">
+            <span>የተመረጡ ቁጥሮች:</span>
+            <strong id="summaryNumbers">-</strong>
+          </div>
+          <div class="checkout-line">
+            <span>የትኬት ብዛት × ዋጋ:</span>
+            <span id="summaryUnitCalc">0 × 5,000 ETB</span>
+          </div>
+          <div class="checkout-total">
+            <span>ጠቅላላ የሚከፈል ገንዘብ:</span>
+            <span id="summaryTotalAmount">0 ETB</span>
+          </div>
+        </div>
+
+        <div class="bank-box">
+          <div style="font-weight:800;margin-bottom:6px;color:var(--gold);">
+            የገቢ አካውንት 👉 <span id="bankHolderName"></span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px;" id="paymentInstructionText">
+            ከታች ባለው አካውንት የተደመረውን ገንዘብ ያስገቡና ደረሰኙን ይላኩ።
+          </div>
+          <div id="bankRows"></div>
+        </div>
+
+        <div class="field">
+          <label>ስልክ ቁጥር (Phone Number) *</label>
+          <input type="tel" id="buyerPhone" placeholder="09... ወይም 9..." required />
+        </div>
+        <div class="field">
+          <label>የከፈሉበት የክፍያ መልዕክት</label>
+          <input type="text" id="buyerTx" placeholder="የክፍያ መልዕክቱን እዚህ ያስገቡ..." />
+        </div>
+        <div class="field">
+          <label>የከፈሉበት የደረሰኝ ፎቶ (Receipt Photo) *</label>
+          <input type="file" id="buyerReceipt" accept="image/*" onchange="previewReceipt(event)" />
+          <img id="receiptPreview" class="receipt-preview" alt="Receipt Preview" />
+        </div>
+
+        <button class="primary-btn" id="submitOrderBtn" onclick="submitOrder()">
+          ትኬቱን ይቁረጡ (Submit for Admin Approval)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Phone Number Only) -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;" id="authModalTitle">ሎጊን (Login)</h3>
+        <button onclick="closeModal('authModal')">✕</button>
+      </div>
+      <div class="field">
+        <label>ስልክ ቁጥር (09... ወይም 9...)</label>
+        <input type="tel" id="authPhone" placeholder="0912345678 ወይም 912345678" inputmode="tel" />
+      </div>
+      <div class="field">
+        <label>የይለፍ ቃል (Password)</label>
+        <input type="password" id="authPassword" placeholder="ቢያንስ 6 ቁጥር/ፊደል" />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="primary-btn" id="authSubmitBtn" onclick="submitAuth()">ሎጊን</button>
+      </div>
+      <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted);">
+        <span id="authSwitchText">አካውንት የለዎትም?</span>
+        <button style="background:transparent;border:none;color:var(--gold);padding:0 4px;" id="authSwitchBtn" onclick="toggleAuthMode()">ሪጅስተር ያድርጉ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="margin:0;">🔐 Admin Panel</h3>
+        <button onclick="closeModal('adminModal')">✕</button>
+      </div>
+      <div id="adminLoginBox">
+        <div class="field">
+          <label>Admin PIN</label>
+          <input type="password" id="adminPinInput" placeholder="PIN" />
+        </div>
+        <button class="primary-btn" onclick="loginAdmin()">ግባ</button>
+      </div>
+
+      <div id="adminDashboard" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+          <h4 style="margin:0;">አድሚን መቆጣጠሪያ (Admin Controls)</h4>
+          <div style="display:flex;gap:6px;">
+            <button onclick="refreshAdmin()" style="padding:6px 10px;font-size:12px;">🔄 አድስ</button>
+            <button onclick="lockAdmin()" style="padding:6px 10px;font-size:12px;background:var(--danger);color:#fff;border:none;">🔒 ዝጋ</button>
+          </div>
+        </div>
+
+        <!-- Website Name Setting -->
+        <div class="bank-box" style="margin-bottom:12px;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🌐 የዌብሳይቱን ስም ቀይር (Site Name)</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="adminSiteNameInput" placeholder="አዲስ የዌብሳይት ስም..." style="flex:1;" />
+            <button onclick="saveAdminSiteName()" style="background:var(--gold);color:#111;border:none;padding:6px 12px;font-weight:800;">አስቀምጥ</button>
+          </div>
+        </div>
+
+        <!-- Lottery Numbers Control -->
+        <div class="bank-box" style="margin-bottom:14px;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🎟️ የእጣ ቁጥሮች መቆጣጠሪያ (የተያዙ / ያልተያዙ)</div>
+          <div class="field" style="margin-bottom:8px;">
+            <label style="font-size:12px;">እጣ ይምረጡ (Lottery)</label>
+            <select id="adminLotterySelect" style="width:100%;"></select>
+          </div>
+          <div id="adminLotStats" style="font-size:11px;color:var(--muted);margin-top:6px;"></div>
+
+          <!-- Lottery Image Control -->
+          <div style="border-top:1px dashed var(--border);margin-top:12px;padding-top:10px;">
+            <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🖼️ የእጣውን ፎቶ ቀይር (Change Photo)</div>
+            <div class="field" style="margin-bottom:8px;">
+              <label style="font-size:12px;">ከስልክ/ኮምፒውተር ፎቶ ምረጥ (Upload)</label>
+              <input type="file" id="adminLotteryImgFile" accept="image/*" onchange="adminHandleImageFile(event)" />
+            </div>
+            <div class="field" style="margin-bottom:8px;">
+              <label style="font-size:12px;">ወይም የፎቶ ሊንክ (Image URL)</label>
+              <input type="url" id="adminLotteryImgUrl" placeholder="https://..." />
+            </div>
+            <img id="adminLotteryImgPreview" src="" alt="Preview" style="width:100%;max-height:130px;object-fit:cover;border-radius:10px;border:1px solid var(--border);margin-bottom:8px;display:none;background:#000;" />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+              <button onclick="adminSaveLotteryImage()" style="background:var(--gold);color:#111;border:none;padding:8px;font-size:12px;font-weight:800;">💾 ፎቶውን አስቀምጥ</button>
+              <button onclick="adminResetLotteryImage()" style="background:var(--surface);color:var(--text);border:1px solid var(--border);padding:8px;font-size:12px;">↩️ ነባሩን መልስ</button>
+            </div>
+          </div>
+        </div>
+
+        <h4 style="margin:8px 0;">የትኬት ጥያቄዎች (Approval Queue)</h4>
+        <div class="bank-box" style="margin-bottom:14px;">
+          <b>🚗 አዲስ መኪና ለጥፍ</b>
+          <div class="field"><input type="text" id="ncName" placeholder="የመኪናው ስም" /></div>
+          <div class="field"><input type="number" id="ncPrice" placeholder="የአንድ ትኬት ዋጋ (ብር)" /></div>
+          <div class="field"><input type="number" id="ncTotal" value="" placeholder="የትኬት ብዛት" /></div>
+          <div class="field"><input type="number" id="ncDays" value="" placeholder="የቀናት ብዛት" /></div>
+          <div class="field"><input type="url" id="ncImage" placeholder="የፎቶ ሊንክ https://..." /></div>
+          <button class="primary-btn" onclick="adminAddCar()">ለጥፍ</button>
+          <button onclick="adminEditCar()" style="margin-top:8px;background:var(--gold);color:#111;border:none;padding:8px;">✏️ የተመረጠውን መኪና አስተካክል</button>
+          <div style="font-size:11px;color:var(--muted);">መቀየር የሚፈልጉትን ብቻ ከላይ ይሙሉ።</div>
+          <hr><b>📝 በአካል የተሸጠ ትኬት (ከላይ በተመረጠው መኪና)</b>
+          <div class="field"><input type="text" id="saleNums" placeholder="ቁጥሮች: 5, 9, 12 (እስከ 10)" /></div>
+          <div class="field"><input type="tel" id="salePhone" placeholder="የገዢው ስልክ" /></div>
+          <button class="primary-btn" onclick="adminSale()">መዝግብ</button>
+          <hr><b>📋 የወረቀት ዝርዝር በአንድ ጊዜ ማስገቢያ</b>
+          <div class="field"><textarea id="bulkSales" rows="6" style="width:100%;" placeholder="በየመስመሩ፦ ቁጥሮች ከዚያ ስልክ&#10;15 0911223344&#10;16, 17, 18 0922334455"></textarea></div>
+          <button class="primary-btn" onclick="adminBulkSales()">ሁሉንም መዝግብ</button>
+          <button onclick="adminDeleteCar()" style="margin-top:8px;background:var(--danger);color:#fff;border:none;padding:8px;">🗑️ የተመረጠውን መኪና ሰርዝ</button>
+          <hr><b>🏦 የ CBE አካውንት ቀይር</b>
+          <div class="field"><input type="text" id="bkNumber" placeholder="አካውንት ቁጥር" /></div>
+          <div class="field"><input type="text" id="bkHolder" placeholder="የባለቤቱ ስም" /></div>
+          <div class="field"><input type="password" id="ownerCode" placeholder="የባለቤት ኮድ" /></div>
+          <button class="primary-btn" onclick="adminSaveBank()">አካውንት አስቀምጥ</button>
+        </div>
+        <button onclick="adminClearAll()" style="width:100%;margin-bottom:12px;background:var(--danger);color:#fff;border:none;padding:10px;font-weight:800;">🧹 ሁሉንም ትኬቶች በአንድ ጊዜ አጥፋ</button>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">የባለቤት ኮድ ከላይ ያስገቡ። ቅጂው በዳታቤዙ ይቀመጣል።</div>
+        <div id="adminOrdersList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightboxImg" src="" alt="Receipt Full" />
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Supabase (Abat Eta) - ይህ publishable ቁልፍ በግልጽ ቢታይ ችግር የለውም፤ ዳታው በ RLS የተጠበቀ ነው።
+    const SUPABASE_URL = 'https://ounzhhtggttoymlfytmy.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_NzccpOGXc7Qnh5WU2FG73A_qG3_95pz';
+
+    const state = {
+      lang: 'am', theme: 'dark', filter: 'all', orderFilter: 'all',
+      user: null, adminPin: '', authMode: 'signin',
+      lotteries: [], banks: [], orders: [], adminOrders: [], locks: {}
+    };
+
+    const AUTO_RESET_DAYS = 14;
+    const AUTO_SEED_KEY = 'abat_auto_seed_v1';
+    const SITE_NAME_KEY = 'abat_site_name_v1';
+    const LOTTERY_IMAGES_KEY = 'abat_lottery_images_v1';
+    let adminPendingImageDataUrl = '';
+
+    function loadLotteryImages() {
+      try { return JSON.parse(localStorage.getItem(LOTTERY_IMAGES_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveLotteryImages(map) {
+      try { localStorage.setItem(LOTTERY_IMAGES_KEY, JSON.stringify(map)); } catch (e) {}
+    }
+    function applyCustomLotteryImages() {
+      const imgs = loadLotteryImages();
+      if (!state.lotteries) return;
+      state.lotteries.forEach(l => {
+        if (imgs[l.id]) l.image = imgs[l.id];
+      });
+    }
+    function syncAdminImagePreview() {
+      const sel = $('adminLotterySelect');
+      const prev = $('adminLotteryImgPreview');
+      const urlInp = $('adminLotteryImgUrl');
+      if (!sel || !prev) return;
+      const l = getLottery(sel.value);
+      adminPendingImageDataUrl = '';
+      if ($('adminLotteryImgFile')) $('adminLotteryImgFile').value = '';
+      if (urlInp) urlInp.value = '';
+      if (l?.image) {
+        prev.src = l.image;
+        prev.style.display = 'block';
+      } else {
+        prev.style.display = 'none';
+      }
+    }
+    function adminHandleImageFile(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => showToast('ፎቶውን ማንበብ አልተቻለም፤ ሌላ ይምረጡ');
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 900 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          adminPendingImageDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+          const prev = $('adminLotteryImgPreview');
+          if (prev) {
+            prev.src = adminPendingImageDataUrl;
+            prev.style.display = 'block';
+          }
+          if ($('adminLotteryImgUrl')) $('adminLotteryImgUrl').value = '';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+    async function adminSaveLotteryImage() {
+      const image = adminPendingImageDataUrl || $('adminLotteryImgUrl').value.trim();
+      if (!image) return showToast('ፎቶ ወይም ሊንክ ያስገቡ');
+      if (await adminCall('admin_save_lottery', { p_id: $('adminLotterySelect').value, p_data: { image }, p_days: 0 }, 'ፎቶው ተቀምጧል')) {
+        adminPendingImageDataUrl = ''; $('adminLotteryImgFile').value = ''; $('adminLotteryImgUrl').value = ''; syncAdminImagePreview();
+      }
+    }
+    function adminResetLotteryImage() {
+      adminPendingImageDataUrl = ''; $('adminLotteryImgFile').value = ''; $('adminLotteryImgUrl').value = ''; syncAdminImagePreview();
+    }
+
+    function getCustomSiteName() {
+      return state.siteName || '';
+    }
+    function applyCustomSiteName() {
+      const custom = getCustomSiteName();
+      if (!custom) return;
+      const el = $('brandName');
+      if (el) el.textContent = custom;
+      document.title = custom + ' - Lottery & Raffle Web App';
+    }
+    function saveAdminSiteName() {
+      const name = $('adminSiteNameInput').value.trim(), code = $('ownerCode').value.trim();
+      if (!name || !code) return showToast('ስሙን እና የባለቤት ኮድ ያስገቡ');
+      adminCall('admin_save_name', { p_name: name }, 'ስሙ ተቀይሯል', state.adminPin + ':' + code);
+    }
+
+    function populateAdminLotteryControls() {
+      const sel = $('adminLotterySelect');
+      if (!sel) return;
+      const cur = sel.value;
+      sel.innerHTML = state.lotteries.map(l => `<option value="${esc(l.id)}">${esc(l.name)} (${l.total_tickets || 3000})</option>`).join('');
+      if (cur && state.lotteries.some(l => l.id === cur)) sel.value = cur;
+      sel.onchange = () => { updateAdminLotStats(); syncAdminImagePreview(); };
+      if ($('adminSiteNameInput')) {
+        $('adminSiteNameInput').value = getCustomSiteName() || $('brandName').textContent || '';
+      }
+      updateAdminLotStats();
+      syncAdminImagePreview();
+    }
+
+    function updateAdminLotStats() {
+      const sel = $('adminLotterySelect');
+      const statsEl = $('adminLotStats');
+      if (!sel || !statsEl) return;
+      const l = getLottery(sel.value);
+      if (!l) { statsEl.textContent = ''; return; }
+      const total = l.total_tickets || l.available_numbers?.length || 3000;
+      const locks = locksOf(l.id);
+      let taken = 0;
+      for (const st of locks.values()) if (st === 'taken') taken++;
+      const pct = ((taken / total) * 100).toFixed(1);
+      statsEl.textContent = `ሁኔታ: ${taken} ተይዟል (${pct}%) | ${Math.max(0, total - taken)} ያልተያዘ (ነፃ)`;
+    }
+
+    // የተያዙ ቁጥሮች ከዳታቤዙ ብቻ ይመጣሉ (የሐሰት/ራንደም ሙሌት የለም)
+    function ensureAutoCycle() {
+      if (!state.lotteries || !state.lotteries.length) {
+        state.lotteries = (window.DEFAULT_CARS || []).map((c, idx) => ({
+          ...c, sort: idx + 1,
+          end_time: new Date(Date.now() + AUTO_RESET_DAYS * 86400 * 1000).toISOString()
+        }));
+      }
+      state.lotteries.forEach(l => {
+        if (!l.available_numbers || !l.available_numbers.length) {
+          l.available_numbers = Array.from({ length: l.total_tickets || 3000 }, (_, i) => i + 1);
+        }
+      });
+      }
+    let activeLotteryId = '';
+    let selectedNumbers = [];
+    let currentReceiptDataUrl = '';
+    let isSubmitting = false;
+
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const money = n => Number(n || 0).toLocaleString();
+
+    // Ethiopian phone normalization: 09XXXXXXXX, 9XXXXXXXX, +2519XXXXXXXX, 2519XXXXXXXX -> 2519XXXXXXXX (same for 07/7)
+    function normalizePhone(raw) {
+      let digits = String(raw || '').replace(/\D+/g, '');
+      if (digits.startsWith('251') && digits.length === 12) return digits;
+      if (digits.startsWith('0') && digits.length === 10 && (digits[1] === '9' || digits[1] === '7')) {
+        return '251' + digits.slice(1);
+      }
+      if (digits.length === 9 && (digits[0] === '9' || digits[0] === '7')) {
+        return '251' + digits;
+      }
+      return '';
+    }
+    function formatDisplayPhone(val) {
+      const s = String(val || '');
+      if (s.endsWith('@abat.et')) {
+        const p = s.replace('@abat.et', '');
+        if (p.startsWith('251') && p.length === 12) return '0' + p.slice(3);
+        return p;
+      }
+      return s;
+    }
+
+    const I18N = {
+      am: {
+        brand: 'ጌታቸው ፍቃዱ',
+        guest: 'እንግዳ',
+        register: 'ሪጅስተር',
+        login: 'ሎጊን',
+        all: 'ሁሉም',
+        featured: '🔥 ተመራጭ',
+        newLots: '📈 አዲስ',
+        ticketsTitle: 'የእኔ ትኬቶች',
+        pending: 'በመጠባበቅ ላይ',
+        approved: 'ጸድቋል',
+        rejected: 'ውድቅ ተደርጓል',
+        accountHeading: 'መገለጫ / አካውንት',
+        notLoggedIn: 'አልገቡም።',
+        loggedInAs: p => `የገቡት በስልክ: ${p}`,
+        signOut: 'ውጣ (Sign Out)',
+        navHome: 'መነሻ',
+        navTickets: 'ትኬቶች',
+        navAccount: 'መግቢያ',
+        buyTitleSuffix: ' - ትኬት',
+        pickerBanner: 'የቀሩት ቁጥሮች እነዚህ ብቻ ናቸው፤ መርጣችሁ ቁረጡ',
+        numSearchPh: 'ቁጥር ይፈልጉ...',
+        randomPick: '🎲 በአጋጣሚ',
+        clearPick: 'አጽዳ',
+        pickedLabel: 'የተመረጡ ትኬቶች:',
+        continueCheckout: 'ቀጥል — የክፍያ አካውንት እና ድምር ይመልከቱ',
+        changeNums: '← የቁጥር ምርጫ ቀይር',
+        sumNums: 'የተመረጡ ቁጥሮች:',
+        sumCalc: 'የትኬት ብዛት × ዋጋ:',
+        sumTotal: 'ጠቅላላ የሚከፈል ገንዘብ:',
+        bankHolderLabel: 'የገቢ አካውንት 👉',
+        payInst: (total, holder) => `የትኬቱን ዋጋ ደምሮ ${total} ETB ወደ ${holder} አካውንት ያስገቡና ደረሰኙን ይላኩ።`,
+        phoneLbl: 'ስልክ ቁጥር (Phone Number) *',
+        phonePh: '09... ወይም 9...',
+        txLbl: 'የከፈሉበት የክፍያ መልዕክት',
+        txPh: 'የክፍያ መልዕክቱን እዚህ ያስገቡ...',
+        receiptLbl: 'የከፈሉበት የደረሰኝ ፎቶ (Receipt Photo) *',
+        submitOrder: 'ትኬቱን ይቁረጡ (Submit for Admin Approval)',
+        perTicket: 'ETB / ትኬት',
+        soldOf: (sold, rem) => `${sold} ተሸጧል (${rem} ቀርቷል)`,
+        pctDone: pct => `${pct}% ተሟልቷል`,
+        buyBtn: 'ትኬት ይግዙ',
+        closedBtn: 'ሽያጭ ተዘግቷል',
+        noOrders: 'ምንም የተቆረጠ ትኬት የለም።',
+        viewReceipt: 'ደረሰኝ ይመልከቱ',
+        lockTaken: '🔒 ተይዟል',
+        lockPending: '⏳ በመጠባበቅ ላይ',
+        lockRejected: '❌ ውድቅ',
+        authPhoneLbl: 'ስልክ ቁጥር (09... ወይም 9...)',
+        authPhonePh: '0912345678 ወይም 912345678',
+        authPassLbl: 'የይለፍ ቃል (Password)',
+        authPassPh: 'ቢያንስ 6 ቁጥር/ፊደል',
+        loginTitle: 'ሎጊን (Login)',
+        regTitle: 'ሪጅስተር (Register)',
+        loginBtn: 'ሎጊን አድርግ',
+        regBtn: 'ሪጅስተር አድርግ',
+        noAccText: 'አካውንት የለዎትም?',
+        haveAccText: 'ቀድሞ አካውንት አለዎት?',
+        switchToReg: 'ሪጅስተር ያድርጉ',
+        switchToLogin: 'ሎጊን ይግቡ',
+        timerLabels: ['ቀናት', 'ሰዓት', 'ደቂቃ', 'ሰከንድ'],
+        noNumFound: 'ቁጥር አልተገኘም',
+        copyBtn: 'Copy'
+      },
+      en: {
+        brand: 'Getachew Fekadu',
+        guest: 'Guest',
+        register: 'Register',
+        login: 'Login',
+        all: 'All',
+        featured: '🔥 Featured',
+        newLots: '📈 New',
+        ticketsTitle: 'My Tickets',
+        pending: 'Pending',
+        approved: 'Approved',
+        rejected: 'Rejected',
+        accountHeading: 'Profile / Account',
+        notLoggedIn: 'Not signed in.',
+        loggedInAs: p => `Signed in with phone: ${p}`,
+        signOut: 'Sign Out',
+        navHome: 'Home',
+        navTickets: 'Tickets',
+        navAccount: 'Account',
+        buyTitleSuffix: ' - Tickets',
+        pickerBanner: 'Only these numbers remain — pick and cut your ticket',
+        numSearchPh: 'Search number...',
+        randomPick: '🎲 Random',
+        clearPick: 'Clear',
+        pickedLabel: 'Selected tickets:',
+        continueCheckout: 'Continue — View Payment Accounts & Total',
+        changeNums: '← Change Number Selection',
+        sumNums: 'Selected numbers:',
+        sumCalc: 'Tickets × Price:',
+        sumTotal: 'Total amount to pay:',
+        bankHolderLabel: 'Deposit Account 👉',
+        payInst: (total, holder) => `Transfer ${total} ETB to ${holder}'s account below and upload the receipt.`,
+        phoneLbl: 'Phone Number *',
+        phonePh: '09... or 9...',
+        txLbl: 'Payment Message',
+        txPh: 'Enter payment message here...',
+        receiptLbl: 'Receipt Photo *',
+        submitOrder: 'Cut Ticket (Submit for Admin Approval)',
+        perTicket: 'ETB / ticket',
+        soldOf: (sold, rem) => `${sold} sold (${rem} left)`,
+        pctDone: pct => `${pct}% filled`,
+        buyBtn: 'Buy Tickets',
+        closedBtn: 'Sales Closed',
+        noOrders: 'No tickets ordered yet.',
+        viewReceipt: 'View Receipt',
+        lockTaken: '🔒 Taken',
+        lockPending: '⏳ Pending',
+        lockRejected: '❌ Rejected',
+        authPhoneLbl: 'Phone Number (09... or 9...)',
+        authPhonePh: '0912345678 or 912345678',
+        authPassLbl: 'Password',
+        authPassPh: 'At least 6 characters',
+        loginTitle: 'Login',
+        regTitle: 'Register',
+        loginBtn: 'Login',
+        regBtn: 'Register',
+        noAccText: "Don't have an account?",
+        haveAccText: 'Already have an account?',
+        switchToReg: 'Register',
+        switchToLogin: 'Login',
+        timerLabels: ['Days', 'Hrs', 'Min', 'Sec'],
+        noNumFound: 'No numbers found',
+        copyBtn: 'Copy'
+      },
+      om: {
+        brand: 'Getachew Fekadu',
+        guest: 'Keessummaa',
+        register: 'Galmaaʼi',
+        login: 'Seeni',
+        all: 'Hunda',
+        featured: '🔥 Filatamaa',
+        newLots: '📈 Haaraa',
+        ticketsTitle: 'Tikeetii Koo',
+        pending: 'Eeggataa Jira',
+        approved: 'Mirkanaaʼeera',
+        rejected: 'Kufaa Taʼeera',
+        accountHeading: 'Eenyummaa / Herrega',
+        notLoggedIn: 'Hin seenne.',
+        loggedInAs: p => `Bilbila kanaan seentaniittu: ${p}`,
+        signOut: 'Baʼi (Sign Out)',
+        navHome: 'Mana',
+        navTickets: 'Tikeetii',
+        navAccount: 'Seensa',
+        buyTitleSuffix: ' - Tikeetii',
+        pickerBanner: 'Lakkoofsonni hafan kanneen qofa — filadhaa muraa',
+        numSearchPh: 'Lakkoofsa barbaadi...',
+        randomPick: '🎲 Carraan',
+        clearPick: 'Haqi',
+        pickedLabel: 'Tikeetii filatame:',
+        continueCheckout: 'Itti fufi — Herrega Kaffaltii fi Iddoo Waliigalaa Ilaali',
+        changeNums: '← Filannoo Lakkoofsaa Jijjiiri',
+        sumNums: 'Lakkoofsa filatame:',
+        sumCalc: 'Baayʼina × Gatii:',
+        sumTotal: 'Waliigala kaffaltii:',
+        bankHolderLabel: 'Herrega Galii 👉',
+        payInst: (total, holder) => `Waliigala ${total} ETB gara herrega ${holder} armaan gadiitti ergaa nagahee maxxansaa.`,
+        phoneLbl: 'Lakkoofsa Bilbilaa *',
+        phonePh: '09... ykn 9...',
+        txLbl: 'Ergaa Kaffaltii',
+        txPh: 'Ergaa kaffaltii asitti galchaa...',
+        receiptLbl: 'Suuraa Nagahee Kaffaltii *',
+        submitOrder: 'Tikeetii Muri (Ergii Bulchaaf)',
+        perTicket: 'ETB / tikeetii',
+        soldOf: (sold, rem) => `${sold} gurgurameera (${rem} hafeera)`,
+        pctDone: pct => `${pct}% guutameera`,
+        buyBtn: 'Tikeetii Biti',
+        closedBtn: 'Gurgurtaan Cufameera',
+        noOrders: 'Tikeetiin murame hin jiru.',
+        viewReceipt: 'Nagahee Ilaali',
+        lockTaken: '🔒 Qabameera',
+        lockPending: '⏳ Eeggataa Jira',
+        lockRejected: '❌ Kufaa',
+        authPhoneLbl: 'Lakkoofsa Bilbilaa (09... ykn 9...)',
+        authPhonePh: '0912345678 ykn 912345678',
+        authPassLbl: 'Jecha Darbii (Password)',
+        authPassPh: 'Yoo xiqqaate arfiilee/lakkoofsa 6',
+        loginTitle: 'Seeni (Login)',
+        regTitle: 'Galmaaʼi (Register)',
+        loginBtn: 'Seeni',
+        regBtn: 'Galmaaʼi',
+        noAccText: 'Herrega hin qabduu?',
+        haveAccText: 'Duraan herrega qabduu?',
+        switchToReg: 'Galmaaʼi',
+        switchToLogin: 'Seeni',
+        timerLabels: ['Guyyaa', "Sa'a", 'Daq', 'Sek'],
+        noNumFound: 'Lakkoofsi hin argamne',
+        copyBtn: 'Garagalchi'
+      }
+    };
+    const t = () => I18N[state.lang] || I18N.am;
+
+    function applyLanguage() {
+      const d = t();
+      document.documentElement.lang = state.lang;
+      $('brandName').textContent = getCustomSiteName() || d.brand;
+      document.querySelector('#topAuthButtons .register').textContent = d.register;
+      document.querySelector('#topAuthButtons .login').textContent = d.login;
+      $('chipAll').textContent = d.all;
+      $('chipFeatured').textContent = d.featured;
+      $('chipNew').textContent = d.newLots;
+      $('ticketsTitle').textContent = d.ticketsTitle;
+      const orderChips = document.querySelectorAll('[data-order-filter]');
+      if (orderChips.length === 4) {
+        orderChips[0].textContent = d.all;
+        orderChips[1].textContent = d.pending;
+        orderChips[2].textContent = d.approved;
+        orderChips[3].textContent = d.rejected;
+      }
+      document.querySelector('#viewAccount h3').textContent = d.accountHeading;
+      const accBtns = document.querySelectorAll('#viewAccount button');
+      if (accBtns.length >= 3) {
+        accBtns[0].textContent = d.register;
+        accBtns[1].textContent = d.login;
+        accBtns[2].textContent = d.signOut;
+      }
+      const navSpans = document.querySelectorAll('.nav-btn span');
+      if (navSpans.length === 3) {
+        navSpans[0].textContent = d.navHome;
+        navSpans[1].textContent = d.navTickets;
+        navSpans[2].textContent = d.navAccount;
+      }
+      document.querySelector('.picker-banner').textContent = d.pickerBanner;
+      $('numSearch').placeholder = d.numSearchPh;
+      const pickerBtns = document.querySelectorAll('.picker-toolbar button');
+      if (pickerBtns.length === 2) {
+        pickerBtns[0].textContent = d.randomPick;
+        pickerBtns[1].textContent = d.clearPick;
+      }
+      $('pickedLabel').textContent = d.pickedLabel;
+      document.querySelector('#stepPickNumbers .secondary-gold-btn').textContent = d.continueCheckout;
+      document.querySelector('#stepCheckout > button').textContent = d.changeNums;
+      const sumLines = document.querySelectorAll('.checkout-line > span:first-child');
+      if (sumLines.length === 2) {
+        sumLines[0].textContent = d.sumNums;
+        sumLines[1].textContent = d.sumCalc;
+      }
+      document.querySelector('.checkout-total > span:first-child').textContent = d.sumTotal;
+      document.querySelector('.bank-box > div:first-child').firstChild.textContent = d.bankHolderLabel + ' ';
+      const fields = document.querySelectorAll('#stepCheckout .field');
+      if (fields.length === 3) {
+        fields[0].querySelector('label').textContent = d.phoneLbl;
+        fields[0].querySelector('input').placeholder = d.phonePh;
+        fields[1].querySelector('label').textContent = d.txLbl;
+        fields[1].querySelector('input').placeholder = d.txPh;
+        fields[2].querySelector('label').textContent = d.receiptLbl;
+      }
+      $('submitOrderBtn').textContent = d.submitOrder;
+      const authFields = document.querySelectorAll('#authModal .field');
+      if (authFields.length === 2) {
+        authFields[0].querySelector('label').textContent = d.authPhoneLbl;
+        authFields[0].querySelector('input').placeholder = d.authPhonePh;
+        authFields[1].querySelector('label').textContent = d.authPassLbl;
+        authFields[1].querySelector('input').placeholder = d.authPassPh;
+      }
+      syncAuthModalLabels();
+      updateUserUI();
+      renderBanks();
+      renderLotteries();
+      renderOrders();
+      if ($('buyModal').classList.contains('open')) {
+        const lot = getLottery(activeLotteryId);
+        if (lot) $('buyModalTitle').textContent = lot.name + d.buyTitleSuffix;
+        renderNumberGrid();
+        if ($('stepCheckout').style.display !== 'none') goToCheckoutStep();
+      }
+    }
+
+    const ERRORS = {
+      no_lottery: 'እጣው አልተገኘም', closed: 'የዚህ እጣ ሽያጭ ተዘግቷል', bad_numbers: 'የተመረጡት ቁጥሮች ትክክል አይደሉም (ቢበዛ 50)',
+      bad_phone: 'ትክክለኛ ስልክ ቁጥር ያስገቡ', bad_receipt: 'የደረሰኝ ፎቶው ትክክል አይደለም ወይም በጣም ትልቅ ነው',
+      too_many_pending: 'በዚህ ስልክ ብዙ በመጠባበቅ ላይ ያሉ ጥያቄዎች አሉ', taken: 'ከቁጥሮቹ አንዱ ተይዟል - ሌላ ይምረጡ',
+      bad_pin: 'የተሳሳተ PIN', locked: 'ብዙ ሙከራ ተደርጓል፤ ከ15 ደቂቃ በኋላ ይሞክሩ', no_order: 'ጥያቄው አልተገኘም'
+    };
+    const errText = c => ERRORS[c] || 'ስህተት ተፈጥሯል';
+
+    async function api(path, { method = 'GET', body, headers = {} } = {}) {
+      const h = { apikey: SUPABASE_KEY, 'Content-Type': 'application/json', ...headers };
+      if (state.user?.access_token) h.Authorization = `Bearer ${state.user.access_token}`;
+      const res = await fetch(SUPABASE_URL + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+      const text = await res.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (e) {}
+      if (!res.ok) {
+        if (res.status === 401 && state.user) { state.user = null; updateUserUI(); }
+        throw new Error(data?.msg || data?.error_description || data?.message || ('HTTP ' + res.status));
+      }
+      return data;
+    }
+    const rpc = (name, body) => api('/rest/v1/rpc/' + name, { method: 'POST', body });
+
+    async function selectAll(path) {
+      const out = [];
+      for (let from = 0; ; from += 1000) {
+        const rows = await api(`${path}&limit=1000&offset=${from}`);
+        out.push(...rows);
+        if (rows.length < 1000) return out;
+      }
+    }
+
+    async function loadData() {
+      try {
+        const [lots, banks, locks] = await Promise.all([
+          api('/rest/v1/lotteries?select=*&archived=eq.false&order=sort'),
+          api('/rest/v1/bank_accounts?select=*&order=sort'),
+          selectAll('/rest/v1/ticket_locks?select=lottery_id,ticket_number,status&order=lottery_id,ticket_number')
+        ]);
+        state.lotteries = lots;
+        state.banks = banks;
+        const site = await api('/rest/v1/site_settings?select=name').catch(() => []);
+        if (site[0]?.name) { state.siteName = site[0].name; $('brandName').textContent = state.siteName; document.title = state.siteName; }
+        state.locks = {};
+        locks.forEach(r => (state.locks[r.lottery_id] ||= new Map()).set(r.ticket_number, r.status));
+        ensureAutoCycle();
+        if (state.user) {
+          const mine = await api('/rest/v1/orders?select=*&order=created_at.desc');
+          state.orders = mine;
+        }
+        renderBanks(); renderLotteries(); renderOrders();
+      } catch (e) {
+        ensureAutoCycle();
+        renderBanks(); renderLotteries(); renderOrders();
+        showToast('ከ Supabase ጋር መገናኘት አልተቻለም (በሎካል ሁነታ ተከፍቷል)');
+      }
+    }
+
+    async function saveSettings() {
+      if (!state.user) return;
+      try {
+        await api('/rest/v1/user_settings?on_conflict=user_id', {
+          method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+          body: { user_id: state.user.id, lang: state.lang, theme: state.theme, updated_at: new Date().toISOString() }
+        });
+      } catch (e) {}
+    }
+
+    async function loadSettings() {
+      try {
+        const [row] = await api('/rest/v1/user_settings?select=lang,theme');
+        if (row) {
+          state.lang = row.lang; state.theme = row.theme;
+          $('langSelect').value = state.lang;
+          applyTheme();
+          applyLanguage();
+    applyCustomSiteName();
+        }
+      } catch (e) {}
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.remove('light', 'dark');
+      document.documentElement.classList.add(state.theme === 'light' ? 'light' : 'dark');
+    }
+
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+
+    function copyText(txt) {
+      if (!navigator.clipboard?.writeText) return showToast('ቁጥሩን በእጅ ይቅዱ: ' + txt);
+      navigator.clipboard.writeText(txt).then(() => showToast('Copied: ' + txt), () => showToast('ቁጥሩን በእጅ ይቅዱ: ' + txt));
+    }
+
+    function openModal(id) { $(id).classList.add('open'); }
+    function closeModal(id) { $(id).classList.remove('open'); }
+
+    function openAuthModal(mode) {
+      state.authMode = mode === 'signup' ? 'signup' : 'signin';
+      $('authPhone').value = state.user?.phone || '';
+      $('authPassword').value = '';
+      syncAuthModalLabels();
+      openModal('authModal');
+    }
+    function toggleAuthMode() {
+      state.authMode = state.authMode === 'signin' ? 'signup' : 'signin';
+      syncAuthModalLabels();
+    }
+    function syncAuthModalLabels() {
+      const d = t();
+      const isUp = state.authMode === 'signup';
+      $('authModalTitle').textContent = isUp ? d.regTitle : d.loginTitle;
+      $('authSubmitBtn').textContent = isUp ? d.regBtn : d.loginBtn;
+      $('authSwitchText').textContent = isUp ? d.haveAccText : d.noAccText;
+      $('authSwitchBtn').textContent = isUp ? d.switchToLogin : d.switchToReg;
+    }
+
+    const getLottery = id => state.lotteries.find(l => l.id === id);
+    const locksOf = id => state.locks[id] || new Map();
+    const remaining = l => l.available_numbers.filter(n => locksOf(l.id).get(n) !== 'taken');
+    const isClosed = l => Date.now() >= Date.parse(l.end_time);
+
+    function renderBanks() {
+      $('bankHolderName').textContent = state.banks[0]?.holder || '';
+      $('bankRows').innerHTML = state.banks.map(b => `
+        <div class="bank-row">
+          <span>✅ ${esc(b.label)}: <strong>${esc(b.account_number)}</strong></span>
+          <button data-copy="${esc(b.account_number)}" onclick="copyText(this.dataset.copy)">${esc(t().copyBtn)}</button>
+        </div>`).join('');
+    }
+
+    function renderLotteries() {
+      const items = state.lotteries.filter(l => state.filter === 'all' || l.category === state.filter);
+      $('lotteriesList').innerHTML = items.map(l => {
+        const rem = remaining(l).length;
+        const sold = Math.max(0, l.total_tickets - rem);
+        const pct = ((sold / l.total_tickets) * 100).toFixed(1);
+        return `
+          <article class="card">
+            <div class="card-img-wrap">
+              <img src="${esc(l.image)}" alt="${esc(l.name)}" />
+              <span class="tag">${esc(l.tag)}</span>
+              <span class="price-pill">${money(l.price)} ${esc(t().perTicket)}</span>
+            </div>
+            <div class="card-body">
+              <h3 class="card-title">${esc(l.name)}</h3>
+              <p class="card-sub">${esc(l.color)}</p>
+              <div class="timer-grid" id="timer-${esc(l.id)}"></div>
+              <div class="progress-meta">
+                <span>${esc(t().soldOf(money(sold), rem))}</span>
+                <span>${esc(t().pctDone(pct))}</span>
+              </div>
+              <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+              <div class="card-footer">
+                <button class="buy-btn" onclick="openBuyModal('${esc(l.id)}')" ${isClosed(l) ? 'disabled' : ''}>
+                  <span>${isClosed(l) ? esc(t().closedBtn) : esc(t().buyBtn)}</span>
+                  <span class="buy-count">${rem}</span>
+                </button>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+      updateTimers();
+    }
+
+    function updateTimers() {
+      const labels = t().timerLabels;
+      let didReset = false;
+      state.lotteries.forEach(l => {
+        const el = $('timer-' + l.id);
+        if (!el) return;
+        const rawDiff = Date.parse(l.end_time) - Date.now();
+        if (rawDiff <= 0) {
+          ensureAutoCycle();
+          didReset = true;
+          return;
+        }
+        const diff = Math.max(0, Math.floor(rawDiff / 1000));
+        const parts = [Math.floor(diff / 86400), Math.floor(diff % 86400 / 3600), Math.floor(diff % 3600 / 60), diff % 60];
+        el.innerHTML = parts.map((v, i) => `
+          <div class="timer-box">
+            <div class="timer-num">${String(v).padStart(2, '0')}</div>
+            <div class="timer-lbl">${labels[i]}</div>
+          </div>`).join('');
+      });
+      if (didReset) {
+        renderLotteries();
+        showToast('የእጣው ጊዜ አልቋል');
+      }
+    }
+
+    function openBuyModal(lotteryId) {
+      activeLotteryId = lotteryId;
+      selectedNumbers = [];
+      currentReceiptDataUrl = '';
+      $('buyerPhone').value = state.user?.phone || '';
+      $('buyerTx').value = '';
+      $('buyerReceipt').value = '';
+      $('receiptPreview').style.display = 'none';
+      $('numSearch').value = '';
+      $('buyModalTitle').textContent = getLottery(lotteryId).name + t().buyTitleSuffix;
+      backToPickStep();
+      renderNumberGrid();
+      updatePickedPrice();
+      openModal('buyModal');
+    }
+
+    function backToPickStep() {
+      $('stepPickNumbers').style.display = 'block';
+      $('stepCheckout').style.display = 'none';
+    }
+
+    function goToCheckoutStep() {
+      if (!selectedNumbers.length) return showToast('እባክዎ መጀመሪያ የእጣ ቁጥር ይምረጡ');
+      const l = getLottery(activeLotteryId);
+      const sorted = [...selectedNumbers].sort((a, b) => a - b);
+      const total = sorted.length * l.price;
+      $('summaryNumbers').textContent = sorted.join(', ');
+      $('summaryUnitCalc').textContent = `${sorted.length} × ${money(l.price)} ETB`;
+      $('summaryTotalAmount').textContent = `${money(total)} ETB`;
+      $('paymentInstructionText').textContent = t().payInst(money(total), state.banks[0]?.holder || '');
+      $('stepPickNumbers').style.display = 'none';
+      $('stepCheckout').style.display = 'block';
+    }
+
+    function renderNumberGrid() {
+      const l = getLottery(activeLotteryId);
+      const query = $('numSearch').value.trim();
+      const locks = locksOf(l.id);
+      $('numGrid').innerHTML = l.available_numbers.filter(n => !query || String(n).includes(query)).map(n => {
+        if (locks.get(n) === 'taken') return `<button type="button" class="num-btn taken-num" disabled title="ተይዟል">${n} 🔒</button>`;
+        if (locks.get(n) === 'pending') return `<button type="button" class="num-btn pending-num" disabled title="በመጠባበቅ ላይ">${n} ⏳</button>`;
+        return `<button type="button" class="num-btn ${selectedNumbers.includes(n) ? 'selected' : ''}" onclick="toggleNum(${n})">${n}</button>`;
+      }).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:12px;">${esc(t().noNumFound)}</div>';
+    }
+
+    function toggleNum(n) {
+      if (selectedNumbers.includes(n)) selectedNumbers = selectedNumbers.filter(x => x !== n);
+      else if (selectedNumbers.length >= 2500) return showToast('በአንድ ጊዜ ቢበዛ 2500 ቁጥር ነው');
+      else selectedNumbers.push(n);
+      renderNumberGrid();
+      updatePickedPrice();
+    }
+
+    function randomPick() {
+      const l = getLottery(activeLotteryId);
+      const want = Math.floor(Number($('pickQty').value || 1));
+      if (!(want >= 1 && want <= 2500)) return showToast('ከ1 እስከ 2500 ያስገቡ');
+      const locks = locksOf(l.id);
+      const free = l.available_numbers.filter(n => !locks.has(n));
+      if (!free.length) return showToast('ነፃ ቁጥር አልቀረም');
+      const count = Math.min(want, free.length);
+      for (let i = 0; i < count; i++) {
+        const k = i + Math.floor(Math.random() * (free.length - i));
+        [free[i], free[k]] = [free[k], free[i]];
+      }
+      selectedNumbers = free.slice(0, count).sort((a, b) => a - b);
+      renderNumberGrid();
+      updatePickedPrice();
+      showToast(count < want ? `የቀሩት ${count} ብቻ ናቸው፤ ተመርጠዋል` : `${count} ቁጥር ተመርጧል`);
+    }
+
+    function clearPick() {
+      selectedNumbers = [];
+      renderNumberGrid();
+      updatePickedPrice();
+    }
+
+    function updatePickedPrice() {
+      const count = selectedNumbers.length;
+      $('pickedCountPrice').textContent = `${count} (${money(count * getLottery(activeLotteryId).price)} ETB)`;
+    }
+
+    function previewReceipt(e) {
+      currentReceiptDataUrl = '';
+      $('receiptPreview').style.display = 'none';
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => showToast('ፎቶውን ማንበብ አልተቻለም፤ ሌላ ይምረጡ');
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1000 / Math.max(img.width, img.height));
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          currentReceiptDataUrl = canvas.toDataURL('image/jpeg', 0.7);
+          $('receiptPreview').src = currentReceiptDataUrl;
+          $('receiptPreview').style.display = 'block';
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function submitOrder() {
+      if (isSubmitting) return;
+      const phone = $('buyerPhone').value.replace(/[-()]/g, '').trim();
+      if (!selectedNumbers.length) return showToast('እባክዎ ቢያንስ አንድ የእጣ ቁጥር ይምረጡ');
+      if (!phone) return showToast('እባክዎ ስልክ ቁጥር ያስገቡ');
+      if (!currentReceiptDataUrl) return showToast('እባክዎ የደረሰኝ ፎቶ ያስገቡ');
+
+      isSubmitting = true;
+      $('submitOrderBtn').disabled = true;
+      try {
+        const r = await rpc('create_order', {
+          p_lottery_id: activeLotteryId, p_numbers: selectedNumbers, p_phone: phone,
+          p_tx: $('buyerTx').value.trim(), p_receipt: currentReceiptDataUrl
+        });
+        if (!r.ok) {
+          showToast(errText(r.error));
+          if (r.error === 'taken') { await loadData(); selectedNumbers = []; backToPickStep(); renderNumberGrid(); updatePickedPrice(); }
+          return;
+        }
+        if (!state.user) state.orders.unshift(r.order);
+        closeModal('buyModal');
+        await loadData();
+        showToast('ጥያቄዎ ተመዝግቧል - አድሚን እስኪያጸድቅ ይጠብቁ');
+      } catch (e) {
+        showToast('ጥያቄው አልተላከም፤ እንደገና ይሞክሩ');
+      } finally {
+        isSubmitting = false;
+        $('submitOrderBtn').disabled = false;
+      }
+    }
+
+    function receiptButton(o, label) {
+      return `<button data-id="${esc(o.id)}" onclick="openReceipt(this.dataset.id)">📄 ${label}</button>`;
+    }
+
+    function openReceipt(id) {
+      const o = [...state.adminOrders, ...state.orders].find(x => x.id === id);
+      if (!o) return;
+      $('lightboxImg').src = o.receipt;
+      $('lightbox').classList.add('open');
+    }
+
+    function renderOrders() {
+      const filtered = state.orders.filter(o => state.orderFilter === 'all' || o.status === state.orderFilter);
+      const d = t();
+      if (!filtered.length) {
+        $('ordersList').innerHTML = `<div class="order-card" style="text-align:center;color:var(--muted);">${esc(d.noOrders)}</div>`;
+        return;
+      }
+      $('ordersList').innerHTML = filtered.map(o => `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong>${esc(getLottery(o.lottery_id)?.name || o.lottery_id)}</strong>
+            <span class="badge ${esc(o.status)}">${o.status === 'approved' ? d.lockTaken : o.status === 'pending' ? d.lockPending : d.lockRejected}</span>
+          </div>
+          <div style="font-size:13px;color:var(--muted);margin-top:6px;">${esc(d.sumNums)} <strong>${esc(o.numbers.join(', '))}</strong></div>
+          <div style="font-size:13px;color:var(--muted);">${money(o.amount)} ETB | ${esc(o.phone)}</div>
+          <div style="margin-top:8px;">${receiptButton(o, d.viewReceipt)}</div>
+        </div>`).join('');
+    }
+
+    async function loginAdmin() {
+      state.adminPin = $('adminPinInput').value.trim();
+      if (await refreshAdmin()) {
+        $('adminPinInput').value = '';
+        $('adminLoginBox').style.display = 'none';
+        $('adminDashboard').style.display = 'block';
+        populateAdminLotteryControls();
+      }
+    }
+
+    async function refreshAdmin() {
+      try {
+        const r = await rpc('admin_list_orders', { p_pin: state.adminPin });
+        if (!r.ok) { showToast(errText(r.error)); return false; }
+        state.adminOrders = r.orders;
+        await loadData();
+        renderAdminOrders();
+        return true;
+      } catch (e) {
+        showToast('ከ Supabase ጋር መገናኘት አልተቻለም');
+        return false;
+      }
+    }
+
+    async function adminCall(name, args, okMsg, pin) {
+      try {
+        const r = await rpc(name, { p_pin: pin || state.adminPin, ...args });
+        if (!r.ok) {
+          const extra = { has_orders: 'ትኬት የተቆረጠበት መኪና መሰረዝ አይቻልም', bad_numbers: 'ቁጥሮቹ ትክክል አይደሉም', bad_phone: 'ስልኩ ትክክል አይደለም', closed: 'እጣው ተዘግቷል', bad_code: 'የባለቤት ኮድ ተሳስቷል', taken: 'ቁጥሩ ተይዟል' };
+          showToast(extra[r.error] || errText(r.error)); return false;
+        }
+        await loadData(); await refreshAdmin(); showToast(okMsg); return true;
+      } catch (e) { showToast('አልተሳካም: ' + e.message); return false; }
+    }
+    async function adminAddCar() {
+      const name = $('ncName').value.trim(), price = Number($('ncPrice').value), total = Number($('ncTotal').value || 3000), days = Number($('ncDays').value || 14);
+      if (!name || !(price > 0) || !(total > 0 && total <= 10000) || !(days > 0)) return showToast('ሁሉንም በትክክል ይሙሉ');
+      const data = { name, price, total_tickets: total, image: $('ncImage').value.trim(), color: '', tag: '📈 አዲስ', category: 'new', available_numbers: Array.from({ length: total }, (_, i) => i + 1) };
+      if (await adminCall('admin_save_lottery', { p_id: null, p_data: data, p_days: days }, 'መኪናው ተለጥፏል')) $('ncName').value = '';
+    }
+    async function adminEditCar() {
+      const data = {};
+      const name = $('ncName').value.trim(), price = Number($('ncPrice').value), image = $('ncImage').value.trim();
+      const days = Number($('ncDays').value) || 0;
+      if (name) data.name = name;
+      if (price > 0) data.price = price;
+      if (image) data.image = image;
+      if (!Object.keys(data).length && !days) return showToast('መቀየር የሚፈልጉትን ይሙሉ');
+      if (await adminCall('admin_save_lottery', { p_id: $('adminLotterySelect').value, p_data: data, p_days: days }, 'ተስተካክሏል'))
+        ['ncName', 'ncPrice', 'ncImage', 'ncDays'].forEach(k => ($(k).value = ''));
+    }
+    function adminDeleteCar() {
+      const id = $('adminLotterySelect').value;
+      const btnKey = 'del:' + id;
+      if (state.confirmKey !== btnKey) { state.confirmKey = btnKey; return showToast('ለማረጋገጥ እንደገና ይጫኑ'); }
+      state.confirmKey = '';
+      adminCall('admin_delete_lottery', { p_id: id }, 'ተሰርዟል');
+    }
+    async function adminSale() {
+      const nums = $('saleNums').value.split(/[, ]+/).filter(Boolean).map(Number);
+      if (await adminCall('admin_record_sale', { p_lottery_id: $('adminLotterySelect').value, p_numbers: nums, p_phone: $('salePhone').value.trim() }, 'ሽያጩ ተመዝግቧል')) $('saleNums').value = '';
+    }
+    async function adminBulkSales() {
+      const id = $('adminLotterySelect').value;
+      const lines = $('bulkSales').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (!lines.length) return showToast('ዝርዝሩ ባዶ ነው');
+      const failed = [];
+      let done = 0;
+      for (const line of lines) {
+        const parts = line.split(/[\s,:\-]+/).filter(Boolean);
+        const phone = parts.pop();
+        try {
+          const r = await rpc('admin_record_sale', { p_pin: state.adminPin, p_lottery_id: id, p_numbers: parts.map(Number), p_phone: phone });
+          if (r.ok) done++; else { failed.push(line); if (r.error === 'bad_pin' || r.error === 'locked') { failed.push(...lines.slice(done + failed.length)); break; } }
+        } catch (e) { failed.push(line); }
+      }
+      $('bulkSales').value = failed.join('\n');
+      await refreshAdmin();
+      showToast(`${done} ተመዝግቧል፣ ${failed.length} አልተመዘገበም`);
+    }
+
+    function adminSaveBank() {
+      const account_number = $('bkNumber').value.trim(), holder = $('bkHolder').value.trim(), code = $('ownerCode').value.trim();
+      if (!account_number || !holder || !code) return showToast('ሁሉንም ይሙሉ');
+      adminCall('admin_save_banks', { p_banks: [{ label: 'ንግድ ባንክ (CBE)', account_number, holder }] }, 'አካውንቱ ተቀይሯል', state.adminPin + ':' + code);
+    }
+
+    function adminClearAll() {
+      const code = $('ownerCode').value.trim();
+      if (!code) return showToast('የባለቤት ኮድ ያስገቡ');
+      if (state.confirmKey !== 'all') { state.confirmKey = 'all'; return showToast('የከፈሉትንም ጨምሮ ሁሉም ይጠፋል። ለማረጋገጥ እንደገና ይጫኑ'); }
+      state.confirmKey = '';
+      adminCall('admin_clear_all_orders', {}, 'ሁሉም ትኬቶች ጠፍተዋል', state.adminPin + ':' + code);
+    }
+
+    function resetAdmin() {
+      state.adminPin = '';
+      state.adminOrders = [];
+      $('adminOrdersList').innerHTML = '';
+      $('adminPinInput').value = '';
+      $('adminLoginBox').style.display = 'block';
+      $('adminDashboard').style.display = 'none';
+    }
+
+    function lockAdmin() {
+      resetAdmin();
+      closeModal('adminModal');
+      showToast('አድሚን ፓኔል ተቆልፏል');
+    }
+
+    async function setOrderStatus(orderId, status) {
+      try {
+        const r = await rpc('admin_set_status', { p_pin: state.adminPin, p_order_id: orderId, p_status: status });
+        if (!r.ok) return showToast(errText(r.error));
+        if (await refreshAdmin()) showToast(status === 'approved' ? 'ትኬት ጸድቋል እና ቁጥሮቹ ተይዘዋል!' : 'ትኬት ውድቅ ተደርጓል');
+      } catch (e) { showToast('ማስተካከል አልተሳካም'); }
+    }
+
+    async function extendLottery(id) {
+      try {
+        const r = await rpc('admin_extend_lottery', { p_pin: state.adminPin, p_lottery_id: id, p_days: 14 });
+        if (!r.ok) return showToast(errText(r.error));
+        await loadData();
+        showToast('14 ቀን ተጨምሯል');
+      } catch (e) { showToast('ማስተካከል አልተሳካም'); }
+    }
+
+    function renderAdminOrders() {
+      populateAdminLotteryControls();
+      const extend = state.lotteries.map(l =>
+        `<button style="margin:0 6px 10px 0;font-size:12px;" onclick="extendLottery('${esc(l.id)}')">⏱ ${esc(l.name)} +14 ቀን</button>`).join('');
+      if (!state.adminOrders.length) {
+        $('adminOrdersList').innerHTML = extend + '<div style="color:var(--muted);font-size:13px;text-align:center;padding:16px;">ምንም የትኬት ጥያቄ የለም።</div>';
+        return;
+      }
+      $('adminOrdersList').innerHTML = extend + state.adminOrders.map(o => `
+        <div class="order-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+            <strong>${esc(getLottery(o.lottery_id)?.name || o.lottery_id)}</strong>
+            <span class="badge ${esc(o.status)}">${o.status === 'approved' ? 'ጸድቋል (Approved)' : o.status === 'rejected' ? 'ውድቅ (Rejected)' : 'በመጠባበቅ ላይ (Pending)'}</span>
+          </div>
+          <div style="font-size:12px;color:var(--gold);margin-top:5px;">📅 ቀን እና ሰዓት: <strong>${esc(new Date(o.created_at).toLocaleString('am-ET'))}</strong></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px;">ቁጥሮች: <strong style="color:var(--text);">${esc(o.numbers.join(', '))}</strong> | ክፍያ: <strong>${money(o.amount)} ETB</strong></div>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px;">አካውንት: ${esc(formatDisplayPhone(o.user_email) || 'guest')} | ስልክ: <a href="tel:${esc(o.phone)}" style="color:var(--gold);">${esc(o.phone)}</a> | መልዕክት: ${esc(o.tx || '-')}</div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            ${receiptButton(o, 'ደረሰኝ ፎቶ')}
+            <button style="flex:1;background:var(--emerald);color:#052e16;border:none;font-weight:800;" onclick="setOrderStatus('${esc(o.id)}','approved')">✅ Approve</button>
+            <button style="flex:1;background:var(--danger);color:#fff;border:none;font-weight:800;" onclick="setOrderStatus('${esc(o.id)}','rejected')">❌ Reject</button>
+          </div>
+        </div>`).join('');
+    }
+
+    async function submitAuth() {
+      const rawPhone = $('authPhone').value.trim();
+      const normPhone = normalizePhone(rawPhone);
+      const password = $('authPassword').value;
+      if (!normPhone) return showToast('ትክክለኛ ስልክ ቁጥር ያስገቡ (09... ወይም 9...)');
+      if (!password || password.length < 6) return showToast('የይለፍ ቃል ቢያንስ 6 ፊደል/ቁጥር መሆን አለበት');
+
+      const syntheticEmail = normPhone + '@abat.et';
+      const displayPhone = '0' + normPhone.slice(3);
+      const path = state.authMode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
+
+      try {
+        const data = await api(path, {
+          method: 'POST',
+          body: { email: syntheticEmail, password }
+        });
+        $('authPassword').value = '';
+        if (!data.access_token) {
+          closeModal('authModal');
+          return showToast('አካውንቱ ተመዝግቧል፤ እባክዎ በሎጊን ይግቡ');
+        }
+        state.user = {
+          id: data.user.id,
+          email: data.user.email,
+          phone: displayPhone,
+          access_token: data.access_token
+        };
+        state.orders = [];
+        updateUserUI();
+        closeModal('authModal');
+        await loadSettings();
+        await loadData();
+        showToast(state.authMode === 'signup' ? 'በተሳካ ሁኔታ ተመዝግበዋል!' : 'በተሳካ ሁኔታ ገብተዋል!');
+      } catch (e) {
+        showToast(e.message);
+      }
+    }
+
+    function signOutUser() {
+      if (state.user) api('/auth/v1/logout?scope=local', { method: 'POST' }).catch(() => {});
+      state.user = null;
+      state.orders = [];
+      updateUserUI();
+      renderOrders();
+      showToast('ወጥተዋል');
+    }
+
+    function updateUserUI() {
+      const d = t();
+      const display = state.user ? (state.user.phone || formatDisplayPhone(state.user.email)) : d.guest;
+      $('userStatusText').textContent = display;
+      $('accountInfo').textContent = state.user ? d.loggedInAs(display) : d.notLoggedIn;
+      $('signOutBtn').style.display = state.user ? 'block' : 'none';
+      $('topAuthButtons').style.display = state.user ? 'none' : 'flex';
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        $('viewHome').style.display = tab === 'home' ? 'block' : 'none';
+        $('viewTickets').style.display = tab === 'tickets' ? 'block' : 'none';
+        $('viewAccount').style.display = tab === 'account' ? 'block' : 'none';
+        if (tab === 'tickets') loadData();
+      });
+    });
+    document.querySelectorAll('[data-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('[data-filter]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state.filter = chip.dataset.filter;
+        renderLotteries();
+      });
+    });
+    document.querySelectorAll('[data-order-filter]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('[data-order-filter]').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        state.orderFilter = chip.dataset.orderFilter;
+        renderOrders();
+      });
+    });
+    $('langSelect').addEventListener('change', e => { state.lang = e.target.value; saveSettings(); applyLanguage(); });
+    $('themeBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      applyTheme();
+      saveSettings();
+    });
+
+    let adminTapCount = 0;
+    let adminTapTimer = null;
+    $('brandName').addEventListener('click', () => {
+      adminTapCount += 1;
+      clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2500);
+      if (adminTapCount >= 10) {
+        adminTapCount = 0;
+        clearTimeout(adminTapTimer);
+        resetAdmin();
+        openModal('adminModal');
+      }
+    });
+
+    // Telegram Mini App: በቦቱ ያጋሩትን ስልክ ተጠቅሞ በራሱ ይገባል
+    function telegramLogin() {
+      if (!location.hash.includes('tgWebAppData')) return;
+      const initData = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
+      showToast('በቴሌግራም በመግባት ላይ...');
+      const js = document.createElement('script');
+      js.src = 'https://telegram.org/js/telegram-web-app.js';
+      js.onload = () => { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); };
+      document.head.appendChild(js);
+      fetch(SUPABASE_URL + '/functions/v1/telegram?auth', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData })
+      }).then(r => r.json()).then(async d => {
+        if (!d.access_token) return showToast(d.error === 'no_phone' ? 'በመጀመሪያ በቦቱ /start ብለው ስልክ ቁጥር ያጋሩ' : 'በቴሌግራም መግባት አልተቻለም');
+        state.user = { ...d.user, phone: d.phone, access_token: d.access_token };
+        updateUserUI();
+        await loadSettings();
+        await loadData();
+      }).catch(() => showToast('በቴሌግራም መግባት አልተቻለም'));
+    }
+
+    applyTheme();
+    applyLanguage();
+    renderOrders();
+    loadData();
+    telegramLogin();
+    setInterval(updateTimers, 1000);
+  </script>
+</body>
+</html>

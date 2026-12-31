@@ -64,15 +64,6 @@
     button:active { transform: scale(0.98); }
     .icon-btn { width: 32px; height: 32px; padding: 0; display: grid; place-items: center; }
     .auth-btn-group { display: flex; align-items: center; gap: 4px; }
-    .auth-pill-btn {
-      padding: 6px 9px; border-radius: 9px; font-size: 12px; font-weight: 700; white-space: nowrap;
-    }
-    .auth-pill-btn.login {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-    }
-    .auth-pill-btn.register {
-      background: var(--gold); color: #111; border: 1px solid var(--gold);
-    }
     .container { max-width: 540px; margin: 0 auto; padding: 14px; }
     .filters { display: flex; gap: 8px; margin-bottom: 14px; overflow-x: auto; padding-bottom: 2px; }
     .chip {
@@ -252,10 +243,6 @@
       </div>
     </div>
     <div class="top-actions">
-      <div class="auth-btn-group" id="topAuthButtons">
-        <button class="auth-pill-btn register" onclick="openAuthModal('signup')">ሪጅስተር</button>
-        <button class="auth-pill-btn login" onclick="openAuthModal('signin')">ሎጊን</button>
-      </div>
       <select id="langSelect" aria-label="Language">
         <option value="am">አማርኛ</option>
         <option value="en">English</option>
@@ -289,12 +276,7 @@
     <section id="viewAccount" style="display:none;">
       <div class="order-card">
         <h3 style="margin-top:0;">መገለጫ / Account</h3>
-        <p id="accountInfo" style="color:var(--muted);font-size:14px;">አልገቡም።</p>
-        <div style="display:flex;gap:8px;">
-          <button class="secondary-gold-btn" style="margin-bottom:0;flex:1;" onclick="openAuthModal('signup')">ሪጅስተር</button>
-          <button class="primary-btn" style="flex:1;" onclick="openAuthModal('signin')">ሎጊን</button>
-        </div>
-        <button id="signOutBtn" style="width:100%;margin-top:8px;display:none;" onclick="signOutUser()">ውጣ (Sign Out)</button>
+        <p id="accountInfo" style="color:var(--muted);font-size:14px;">ለመግባት ሳይቱን ከቴሌግራም ቦቱ ይክፈቱ።</p>
       </div>
     </section>
   </main>
@@ -302,7 +284,7 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home">🏠 <span>Home</span></button>
     <button class="nav-btn" data-tab="tickets">🎟️ <span id="navTickets">ትኬቶች</span></button>
-    <button class="nav-btn" data-tab="account">👤 <span id="navAccount">መግቢያ</span></button>
+    <button class="nav-btn" data-tab="account">👤 <span id="navAccount">መገለጫ</span></button>
   </nav>
 
   <!-- Buy Modal -->
@@ -384,31 +366,6 @@
     </div>
   </div>
 
-  <!-- Auth Modal (Phone Number Only) -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 style="margin:0;" id="authModalTitle">ሎጊን (Login)</h3>
-        <button onclick="closeModal('authModal')">✕</button>
-      </div>
-      <div class="field">
-        <label>ስልክ ቁጥር (09... ወይም 9...)</label>
-        <input type="tel" id="authPhone" placeholder="0912345678 ወይም 912345678" inputmode="tel" />
-      </div>
-      <div class="field">
-        <label>የይለፍ ቃል (Password)</label>
-        <input type="password" id="authPassword" placeholder="ቢያንስ 6 ቁጥር/ፊደል" />
-      </div>
-      <div style="display:flex;gap:8px;">
-        <button class="primary-btn" id="authSubmitBtn" onclick="submitAuth()">ሎጊን</button>
-      </div>
-      <div style="text-align:center;margin-top:10px;font-size:13px;color:var(--muted);">
-        <span id="authSwitchText">አካውንት የለዎትም?</span>
-        <button style="background:transparent;border:none;color:var(--gold);padding:0 4px;" id="authSwitchBtn" onclick="toggleAuthMode()">ሪጅስተር ያድርጉ</button>
-      </div>
-    </div>
-  </div>
-
   <!-- Admin Modal -->
   <div class="modal-backdrop" id="adminModal">
     <div class="modal">
@@ -431,6 +388,15 @@
             <button onclick="refreshAdmin()" style="padding:6px 10px;font-size:12px;">🔄 አድስ</button>
             <button onclick="lockAdmin()" style="padding:6px 10px;font-size:12px;background:var(--danger);color:#fff;border:none;">🔒 ዝጋ</button>
           </div>
+        </div>
+
+        <div class="bank-box" style="margin-bottom:12px;">
+          <div style="font-weight:800;font-size:13px;color:var(--gold);margin-bottom:6px;">🏦 አካውንት ጨምር / አስተካክል / አጥፋ</div>
+          <div id="bankEditor"></div>
+          <datalist id="bankNames"><option value="ንግድ ባንክ (CBE)"><option value="ቴሌብር"><option value="CBE Birr"><option value="M-Pesa"><option value="አዋሽ ባንክ"><option value="አቢሲኒያ ባንክ"><option value="ዳሽን ባንክ"><option value="ኦሮሚያ ባንክ"><option value="የኦሮሚያ ኅብረት ሥራ ባንክ"><option value="ሕብረት ባንክ"><option value="ንብ ባንክ"><option value="ወጋገን ባንክ"><option value="ዘመን ባንክ"><option value="አማራ ባንክ"><option value="ሲንቄ ባንክ"></datalist>
+          <button onclick="addBankRow()" style="margin:8px 0;background:var(--gold);color:#111;border:none;padding:8px;">➕ አዲስ አካውንት ጨምር</button>
+          <div class="field"><input type="password" id="ownerCode" placeholder="የባለቤት ኮድ" /></div>
+          <button class="primary-btn" onclick="adminSaveBank()">💾 አካውንቶቹን አስቀምጥ</button>
         </div>
 
         <!-- Website Name Setting -->
@@ -489,11 +455,6 @@
           <div class="field"><textarea id="bulkSales" rows="6" style="width:100%;" placeholder="በየመስመሩ፦ ቁጥሮች ከዚያ ስልክ&#10;15 0911223344&#10;16, 17, 18 0922334455"></textarea></div>
           <button class="primary-btn" onclick="adminBulkSales()">ሁሉንም መዝግብ</button>
           <button onclick="adminDeleteCar()" style="margin-top:8px;background:var(--danger);color:#fff;border:none;padding:8px;">🗑️ የተመረጠውን መኪና ሰርዝ</button>
-          <hr><b>🏦 የ CBE አካውንት ቀይር</b>
-          <div class="field"><input type="text" id="bkNumber" placeholder="አካውንት ቁጥር" /></div>
-          <div class="field"><input type="text" id="bkHolder" placeholder="የባለቤቱ ስም" /></div>
-          <div class="field"><input type="password" id="ownerCode" placeholder="የባለቤት ኮድ" /></div>
-          <button class="primary-btn" onclick="adminSaveBank()">አካውንት አስቀምጥ</button>
         </div>
         <button onclick="adminClearAll()" style="width:100%;margin-bottom:12px;background:var(--danger);color:#fff;border:none;padding:10px;font-weight:800;">🧹 ሁሉንም ትኬቶች በአንድ ጊዜ አጥፋ</button>
         <div style="font-size:11px;color:var(--muted);margin-bottom:10px;">የባለቤት ኮድ ከላይ ያስገቡ። ቅጂው በዳታቤዙ ይቀመጣል።</div>
@@ -683,8 +644,6 @@
       am: {
         brand: 'ጌታቸው ፍቃዱ',
         guest: 'እንግዳ',
-        register: 'ሪጅስተር',
-        login: 'ሎጊን',
         all: 'ሁሉም',
         featured: '🔥 ተመራጭ',
         newLots: '📈 አዲስ',
@@ -693,12 +652,11 @@
         approved: 'ጸድቋል',
         rejected: 'ውድቅ ተደርጓል',
         accountHeading: 'መገለጫ / አካውንት',
-        notLoggedIn: 'አልገቡም።',
+        notLoggedIn: 'ለመግባት ሳይቱን ከቴሌግራም ቦቱ ይክፈቱ።',
         loggedInAs: p => `የገቡት በስልክ: ${p}`,
-        signOut: 'ውጣ (Sign Out)',
         navHome: 'መነሻ',
         navTickets: 'ትኬቶች',
-        navAccount: 'መግቢያ',
+        navAccount: 'መገለጫ',
         buyTitleSuffix: ' - ትኬት',
         pickerBanner: 'የቀሩት ቁጥሮች እነዚህ ብቻ ናቸው፤ መርጣችሁ ቁረጡ',
         numSearchPh: 'ቁጥር ይፈልጉ...',
@@ -728,18 +686,6 @@
         lockTaken: '🔒 ተይዟል',
         lockPending: '⏳ በመጠባበቅ ላይ',
         lockRejected: '❌ ውድቅ',
-        authPhoneLbl: 'ስልክ ቁጥር (09... ወይም 9...)',
-        authPhonePh: '0912345678 ወይም 912345678',
-        authPassLbl: 'የይለፍ ቃል (Password)',
-        authPassPh: 'ቢያንስ 6 ቁጥር/ፊደል',
-        loginTitle: 'ሎጊን (Login)',
-        regTitle: 'ሪጅስተር (Register)',
-        loginBtn: 'ሎጊን አድርግ',
-        regBtn: 'ሪጅስተር አድርግ',
-        noAccText: 'አካውንት የለዎትም?',
-        haveAccText: 'ቀድሞ አካውንት አለዎት?',
-        switchToReg: 'ሪጅስተር ያድርጉ',
-        switchToLogin: 'ሎጊን ይግቡ',
         timerLabels: ['ቀናት', 'ሰዓት', 'ደቂቃ', 'ሰከንድ'],
         noNumFound: 'ቁጥር አልተገኘም',
         copyBtn: 'Copy'
@@ -747,8 +693,6 @@
       en: {
         brand: 'Getachew Fekadu',
         guest: 'Guest',
-        register: 'Register',
-        login: 'Login',
         all: 'All',
         featured: '🔥 Featured',
         newLots: '📈 New',
@@ -757,9 +701,8 @@
         approved: 'Approved',
         rejected: 'Rejected',
         accountHeading: 'Profile / Account',
-        notLoggedIn: 'Not signed in.',
+        notLoggedIn: 'Open this site from the Telegram bot to sign in.',
         loggedInAs: p => `Signed in with phone: ${p}`,
-        signOut: 'Sign Out',
         navHome: 'Home',
         navTickets: 'Tickets',
         navAccount: 'Account',
@@ -792,18 +735,6 @@
         lockTaken: '🔒 Taken',
         lockPending: '⏳ Pending',
         lockRejected: '❌ Rejected',
-        authPhoneLbl: 'Phone Number (09... or 9...)',
-        authPhonePh: '0912345678 or 912345678',
-        authPassLbl: 'Password',
-        authPassPh: 'At least 6 characters',
-        loginTitle: 'Login',
-        regTitle: 'Register',
-        loginBtn: 'Login',
-        regBtn: 'Register',
-        noAccText: "Don't have an account?",
-        haveAccText: 'Already have an account?',
-        switchToReg: 'Register',
-        switchToLogin: 'Login',
         timerLabels: ['Days', 'Hrs', 'Min', 'Sec'],
         noNumFound: 'No numbers found',
         copyBtn: 'Copy'
@@ -811,8 +742,6 @@
       om: {
         brand: 'Getachew Fekadu',
         guest: 'Keessummaa',
-        register: 'Galmaaʼi',
-        login: 'Seeni',
         all: 'Hunda',
         featured: '🔥 Filatamaa',
         newLots: '📈 Haaraa',
@@ -821,12 +750,11 @@
         approved: 'Mirkanaaʼeera',
         rejected: 'Kufaa Taʼeera',
         accountHeading: 'Eenyummaa / Herrega',
-        notLoggedIn: 'Hin seenne.',
+        notLoggedIn: 'Seenuuf bootii Telegram irraa banaa.',
         loggedInAs: p => `Bilbila kanaan seentaniittu: ${p}`,
-        signOut: 'Baʼi (Sign Out)',
         navHome: 'Mana',
         navTickets: 'Tikeetii',
-        navAccount: 'Seensa',
+        navAccount: 'Eenyummaa',
         buyTitleSuffix: ' - Tikeetii',
         pickerBanner: 'Lakkoofsonni hafan kanneen qofa — filadhaa muraa',
         numSearchPh: 'Lakkoofsa barbaadi...',
@@ -856,18 +784,6 @@
         lockTaken: '🔒 Qabameera',
         lockPending: '⏳ Eeggataa Jira',
         lockRejected: '❌ Kufaa',
-        authPhoneLbl: 'Lakkoofsa Bilbilaa (09... ykn 9...)',
-        authPhonePh: '0912345678 ykn 912345678',
-        authPassLbl: 'Jecha Darbii (Password)',
-        authPassPh: 'Yoo xiqqaate arfiilee/lakkoofsa 6',
-        loginTitle: 'Seeni (Login)',
-        regTitle: 'Galmaaʼi (Register)',
-        loginBtn: 'Seeni',
-        regBtn: 'Galmaaʼi',
-        noAccText: 'Herrega hin qabduu?',
-        haveAccText: 'Duraan herrega qabduu?',
-        switchToReg: 'Galmaaʼi',
-        switchToLogin: 'Seeni',
         timerLabels: ['Guyyaa', "Sa'a", 'Daq', 'Sek'],
         noNumFound: 'Lakkoofsi hin argamne',
         copyBtn: 'Garagalchi'
@@ -879,8 +795,6 @@
       const d = t();
       document.documentElement.lang = state.lang;
       $('brandName').textContent = getCustomSiteName() || d.brand;
-      document.querySelector('#topAuthButtons .register').textContent = d.register;
-      document.querySelector('#topAuthButtons .login').textContent = d.login;
       $('chipAll').textContent = d.all;
       $('chipFeatured').textContent = d.featured;
       $('chipNew').textContent = d.newLots;
@@ -893,12 +807,6 @@
         orderChips[3].textContent = d.rejected;
       }
       document.querySelector('#viewAccount h3').textContent = d.accountHeading;
-      const accBtns = document.querySelectorAll('#viewAccount button');
-      if (accBtns.length >= 3) {
-        accBtns[0].textContent = d.register;
-        accBtns[1].textContent = d.login;
-        accBtns[2].textContent = d.signOut;
-      }
       const navSpans = document.querySelectorAll('.nav-btn span');
       if (navSpans.length === 3) {
         navSpans[0].textContent = d.navHome;
@@ -931,14 +839,6 @@
         fields[2].querySelector('label').textContent = d.receiptLbl;
       }
       $('submitOrderBtn').textContent = d.submitOrder;
-      const authFields = document.querySelectorAll('#authModal .field');
-      if (authFields.length === 2) {
-        authFields[0].querySelector('label').textContent = d.authPhoneLbl;
-        authFields[0].querySelector('input').placeholder = d.authPhonePh;
-        authFields[1].querySelector('label').textContent = d.authPassLbl;
-        authFields[1].querySelector('input').placeholder = d.authPassPh;
-      }
-      syncAuthModalLabels();
       updateUserUI();
       renderBanks();
       renderLotteries();
@@ -983,30 +883,90 @@
       }
     }
 
-    async function loadData() {
+    // ፈጣን አከፋፈት፦ መጨረሻ የታየው ዝርዝር በስልኩ ተቀምጦ ወዲያው ይታያል፤ አዲሱ ከኋላ ይመጣል
+    const DATA_CACHE_KEY = 'abat_data_v1';
+    let dataFresh = false;
+    let loadSeq = 0;
+    const LOT_COLS = 'id,name,color,tag,price,category,sort,end_time,total_tickets,available_numbers,archived,winning_number';
+
+    function applyLocks(groups) {
+      state.locks = {};
+      groups.forEach(g => {
+        const m = (state.locks[g.l] ||= new Map());
+        g.n.forEach(n => m.set(n, g.s));
+      });
+    }
+    function applySiteName(name) {
+      if (!name) return;
+      state.siteName = name; $('brandName').textContent = name; document.title = name;
+    }
+    function renderAll() {
+      renderBanks(); renderLotteries(); renderOrders();
+    }
+    function showCached() {
       try {
-        const [lots, banks, locks] = await Promise.all([
-          api('/rest/v1/lotteries?select=*&archived=eq.false&order=sort'),
+        const c = JSON.parse(localStorage.getItem(DATA_CACHE_KEY) || 'null');
+        if (c?.lots?.length) {
+          state.lotteries = c.lots;
+          applyLocks(c.locks || []);
+          applySiteName(c.site);
+          ensureAutoCycle();
+          renderAll();
+          return;
+        }
+      } catch (e) {}
+      $('lotteriesList').innerHTML = '<div style="height:360px;margin-bottom:16px;border-radius:16px;background:var(--surface-2);"></div>'.repeat(2);
+    }
+
+    async function loadData() {
+      const seq = ++loadSeq;
+      try {
+        // ፎቶዎቹ ከባድ ስለሆኑ ለብቻቸው ይመጣሉ፤ ዝርዝሩ አይጠብቃቸውም
+        const imagesReq = api('/rest/v1/lotteries?select=id,image&archived=eq.false').catch(() => null);
+        const [lots, banks, locks, site] = await Promise.all([
+          api('/rest/v1/lotteries?select=' + LOT_COLS + '&archived=eq.false&order=sort'),
           api('/rest/v1/bank_accounts?select=*&order=sort'),
-          selectAll('/rest/v1/ticket_locks?select=lottery_id,ticket_number,status&order=lottery_id,ticket_number')
+          api('/rest/v1/rpc/ticket_locks_compact', { method: 'POST', body: {} }),
+          api('/rest/v1/site_settings?select=name').catch(() => [])
         ]);
+        if (seq !== loadSeq) return;
+        const old = new Map((state.lotteries || []).map(l => [l.id, l.image]));
+        lots.forEach(l => { l.image = old.get(l.id) || ''; });
         state.lotteries = lots;
         state.banks = banks;
-        const site = await api('/rest/v1/site_settings?select=name').catch(() => []);
-        if (site[0]?.name) { state.siteName = site[0].name; $('brandName').textContent = state.siteName; document.title = state.siteName; }
-        state.locks = {};
-        locks.forEach(r => (state.locks[r.lottery_id] ||= new Map()).set(r.ticket_number, r.status));
+        applySiteName(site[0]?.name);
+        applyLocks(locks);
         ensureAutoCycle();
-        if (state.user) {
-          const mine = await api('/rest/v1/orders?select=*&order=created_at.desc');
-          state.orders = mine;
+        dataFresh = true;
+        renderAll();
+        const saveCache = () => {
+          try {
+            localStorage.setItem(DATA_CACHE_KEY, JSON.stringify({ lots: state.lotteries, locks, site: state.siteName }));
+          } catch (e) {}
+        };
+        saveCache();
+
+        const images = await imagesReq;
+        if (seq !== loadSeq) return;
+        if (images) {
+          const byId = new Map(images.map(x => [x.id, x.image]));
+          state.lotteries.forEach(l => { l.image = byId.get(l.id) || ''; });
+          renderLotteries();
         }
-        renderBanks(); renderLotteries(); renderOrders();
+        saveCache();
+        if (state.user) await loadOrders();
       } catch (e) {
         ensureAutoCycle();
-        renderBanks(); renderLotteries(); renderOrders();
+        renderAll();
         showToast('ከ Supabase ጋር መገናኘት አልተቻለም (በሎካል ሁነታ ተከፍቷል)');
       }
+    }
+
+    async function loadOrders() {
+      try {
+        state.orders = await api('/rest/v1/orders?select=*&order=created_at.desc');
+        renderOrders();
+      } catch (e) {}
     }
 
     async function saveSettings() {
@@ -1053,36 +1013,20 @@
     function openModal(id) { $(id).classList.add('open'); }
     function closeModal(id) { $(id).classList.remove('open'); }
 
-    function openAuthModal(mode) {
-      state.authMode = mode === 'signup' ? 'signup' : 'signin';
-      $('authPhone').value = state.user?.phone || '';
-      $('authPassword').value = '';
-      syncAuthModalLabels();
-      openModal('authModal');
-    }
-    function toggleAuthMode() {
-      state.authMode = state.authMode === 'signin' ? 'signup' : 'signin';
-      syncAuthModalLabels();
-    }
-    function syncAuthModalLabels() {
-      const d = t();
-      const isUp = state.authMode === 'signup';
-      $('authModalTitle').textContent = isUp ? d.regTitle : d.loginTitle;
-      $('authSubmitBtn').textContent = isUp ? d.regBtn : d.loginBtn;
-      $('authSwitchText').textContent = isUp ? d.haveAccText : d.noAccText;
-      $('authSwitchBtn').textContent = isUp ? d.switchToLogin : d.switchToReg;
-    }
-
     const getLottery = id => state.lotteries.find(l => l.id === id);
     const locksOf = id => state.locks[id] || new Map();
     const remaining = l => l.available_numbers.filter(n => locksOf(l.id).get(n) !== 'taken');
     const isClosed = l => Date.now() >= Date.parse(l.end_time);
 
+    function bankHolders() {
+      return [...new Set(state.banks.map(b => (b.holder || '').trim()).filter(Boolean))].join(' / ');
+    }
+
     function renderBanks() {
-      $('bankHolderName').textContent = state.banks[0]?.holder || '';
+      $('bankHolderName').textContent = bankHolders();
       $('bankRows').innerHTML = state.banks.map(b => `
         <div class="bank-row">
-          <span>✅ ${esc(b.label)}: <strong>${esc(b.account_number)}</strong></span>
+          <span>${esc(b.label)}: <strong>${esc(b.account_number)}</strong>${b.holder ? ` (${esc(b.holder)})` : ''}</span>
           <button data-copy="${esc(b.account_number)}" onclick="copyText(this.dataset.copy)">${esc(t().copyBtn)}</button>
         </div>`).join('');
     }
@@ -1096,7 +1040,7 @@
         return `
           <article class="card">
             <div class="card-img-wrap">
-              <img src="${esc(l.image)}" alt="${esc(l.name)}" />
+              <img src="${esc(l.image || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')}" alt="${esc(l.name)}" />
               <span class="tag">${esc(l.tag)}</span>
               <span class="price-pill">${money(l.price)} ${esc(t().perTicket)}</span>
             </div>
@@ -1123,16 +1067,10 @@
 
     function updateTimers() {
       const labels = t().timerLabels;
-      let didReset = false;
       state.lotteries.forEach(l => {
         const el = $('timer-' + l.id);
         if (!el) return;
         const rawDiff = Date.parse(l.end_time) - Date.now();
-        if (rawDiff <= 0) {
-          ensureAutoCycle();
-          didReset = true;
-          return;
-        }
         const diff = Math.max(0, Math.floor(rawDiff / 1000));
         const parts = [Math.floor(diff / 86400), Math.floor(diff % 86400 / 3600), Math.floor(diff % 3600 / 60), diff % 60];
         el.innerHTML = parts.map((v, i) => `
@@ -1141,10 +1079,6 @@
             <div class="timer-lbl">${labels[i]}</div>
           </div>`).join('');
       });
-      if (didReset) {
-        renderLotteries();
-        showToast('የእጣው ጊዜ አልቋል');
-      }
     }
 
     function openBuyModal(lotteryId) {
@@ -1170,13 +1104,14 @@
 
     function goToCheckoutStep() {
       if (!selectedNumbers.length) return showToast('እባክዎ መጀመሪያ የእጣ ቁጥር ይምረጡ');
+      if (!dataFresh) return showToast('መረጃው እየተጫነ ነው፤ ትንሽ ይጠብቁ');
       const l = getLottery(activeLotteryId);
       const sorted = [...selectedNumbers].sort((a, b) => a - b);
       const total = sorted.length * l.price;
       $('summaryNumbers').textContent = sorted.join(', ');
       $('summaryUnitCalc').textContent = `${sorted.length} × ${money(l.price)} ETB`;
       $('summaryTotalAmount').textContent = `${money(total)} ETB`;
-      $('paymentInstructionText').textContent = t().payInst(money(total), state.banks[0]?.holder || '');
+      $('paymentInstructionText').textContent = t().payInst(money(total), bankHolders());
       $('stepPickNumbers').style.display = 'none';
       $('stepCheckout').style.display = 'block';
     }
@@ -1321,6 +1256,7 @@
         $('adminLoginBox').style.display = 'none';
         $('adminDashboard').style.display = 'block';
         populateAdminLotteryControls();
+        fillBankEditor();
       }
     }
 
@@ -1395,10 +1331,29 @@
       showToast(`${done} ተመዝግቧል፣ ${failed.length} አልተመዘገበም`);
     }
 
-    function adminSaveBank() {
-      const account_number = $('bkNumber').value.trim(), holder = $('bkHolder').value.trim(), code = $('ownerCode').value.trim();
-      if (!account_number || !holder || !code) return showToast('ሁሉንም ይሙሉ');
-      adminCall('admin_save_banks', { p_banks: [{ label: 'ንግድ ባንክ (CBE)', account_number, holder }] }, 'አካውንቱ ተቀይሯል', state.adminPin + ':' + code);
+    function addBankRow(b = {}) {
+      const d = document.createElement('div');
+      d.style.cssText = 'border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:8px;';
+      d.innerHTML = `
+        <div class="field"><input type="text" data-k="label" list="bankNames" placeholder="ባንክ / ዋሌት ስም" /></div>
+        <div class="field"><input type="text" data-k="account_number" placeholder="አካውንት / ስልክ ቁጥር" /></div>
+        <div class="field"><input type="text" data-k="holder" placeholder="የባለቤቱ ስም" /></div>
+        <button type="button" style="background:var(--danger);color:#fff;border:none;padding:6px 10px;">🗑️ አጥፋ</button>`;
+      d.querySelectorAll('input').forEach(el => (el.value = b[el.dataset.k] || ''));
+      d.querySelector('button').onclick = () => { d.remove(); showToast('ለውጡ እንዲጸና «አስቀምጥ» ይጫኑ'); };
+      $('bankEditor').appendChild(d);
+    }
+    function fillBankEditor() {
+      $('bankEditor').innerHTML = '';
+      state.banks.forEach(addBankRow);
+    }
+    async function adminSaveBank() {
+      const code = $('ownerCode').value.trim();
+      const banks = [...$('bankEditor').children].map(d => Object.fromEntries([...d.querySelectorAll('input')].map(el => [el.dataset.k, el.value.trim()])));
+      if (!banks.length) return showToast('ቢያንስ አንድ አካውንት ያስፈልጋል');
+      if (banks.some(b => !b.label || !b.account_number)) return showToast('የባንኩ ስም እና ቁጥር ባዶ መሆን የለባቸውም');
+      if (!code) return showToast('የባለቤት ኮድ ያስገቡ');
+      if (await adminCall('admin_save_banks', { p_banks: banks }, 'አካውንቶቹ ተቀምጠዋል', state.adminPin + ':' + code)) fillBankEditor();
     }
 
     function adminClearAll() {
@@ -1466,60 +1421,11 @@
         </div>`).join('');
     }
 
-    async function submitAuth() {
-      const rawPhone = $('authPhone').value.trim();
-      const normPhone = normalizePhone(rawPhone);
-      const password = $('authPassword').value;
-      if (!normPhone) return showToast('ትክክለኛ ስልክ ቁጥር ያስገቡ (09... ወይም 9...)');
-      if (!password || password.length < 6) return showToast('የይለፍ ቃል ቢያንስ 6 ፊደል/ቁጥር መሆን አለበት');
-
-      const syntheticEmail = normPhone + '@abat.et';
-      const displayPhone = '0' + normPhone.slice(3);
-      const path = state.authMode === 'signup' ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password';
-
-      try {
-        const data = await api(path, {
-          method: 'POST',
-          body: { email: syntheticEmail, password }
-        });
-        $('authPassword').value = '';
-        if (!data.access_token) {
-          closeModal('authModal');
-          return showToast('አካውንቱ ተመዝግቧል፤ እባክዎ በሎጊን ይግቡ');
-        }
-        state.user = {
-          id: data.user.id,
-          email: data.user.email,
-          phone: displayPhone,
-          access_token: data.access_token
-        };
-        state.orders = [];
-        updateUserUI();
-        closeModal('authModal');
-        await loadSettings();
-        await loadData();
-        showToast(state.authMode === 'signup' ? 'በተሳካ ሁኔታ ተመዝግበዋል!' : 'በተሳካ ሁኔታ ገብተዋል!');
-      } catch (e) {
-        showToast(e.message);
-      }
-    }
-
-    function signOutUser() {
-      if (state.user) api('/auth/v1/logout?scope=local', { method: 'POST' }).catch(() => {});
-      state.user = null;
-      state.orders = [];
-      updateUserUI();
-      renderOrders();
-      showToast('ወጥተዋል');
-    }
-
     function updateUserUI() {
       const d = t();
       const display = state.user ? (state.user.phone || formatDisplayPhone(state.user.email)) : d.guest;
       $('userStatusText').textContent = display;
       $('accountInfo').textContent = state.user ? d.loggedInAs(display) : d.notLoggedIn;
-      $('signOutBtn').style.display = state.user ? 'block' : 'none';
-      $('topAuthButtons').style.display = state.user ? 'none' : 'flex';
     }
 
     document.querySelectorAll('.nav-btn').forEach(btn => {
@@ -1574,7 +1480,6 @@
     function telegramLogin() {
       if (!location.hash.includes('tgWebAppData')) return;
       const initData = new URLSearchParams(location.hash.slice(1)).get('tgWebAppData');
-      showToast('በቴሌግራም በመግባት ላይ...');
       const js = document.createElement('script');
       js.src = 'https://telegram.org/js/telegram-web-app.js';
       js.onload = () => { window.Telegram.WebApp.ready(); window.Telegram.WebApp.expand(); };
@@ -1586,13 +1491,14 @@
         state.user = { ...d.user, phone: d.phone, access_token: d.access_token };
         updateUserUI();
         await loadSettings();
-        await loadData();
+        await loadOrders();
       }).catch(() => showToast('በቴሌግራም መግባት አልተቻለም'));
     }
 
     applyTheme();
     applyLanguage();
     renderOrders();
+    showCached();
     loadData();
     telegramLogin();
     setInterval(updateTimers, 1000);
